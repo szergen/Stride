@@ -78,7 +78,7 @@ export function ReferencesHistory({ course, onOpenSession }) {
             <button
               type="button"
               onClick={() => setScope('sofar')}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold min-h-[36px] ${scope === 'sofar' ? 'btn-primary' : ''}`}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold min-h-[44px] lg:min-h-[36px] ${scope === 'sofar' ? 'btn-primary' : ''}`}
               style={scope !== 'sofar' ? { color: 'var(--ink-soft)' } : undefined}
             >
               Up to now ({collectReferences(course, 'sofar').length})
@@ -86,7 +86,7 @@ export function ReferencesHistory({ course, onOpenSession }) {
             <button
               type="button"
               onClick={() => setScope('all')}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold min-h-[36px] ${scope === 'all' ? 'btn-primary' : ''}`}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold min-h-[44px] lg:min-h-[36px] ${scope === 'all' ? 'btn-primary' : ''}`}
               style={scope !== 'all' ? { color: 'var(--ink-soft)' } : undefined}
             >
               Entire course ({allRefs.length})
@@ -120,7 +120,7 @@ export function ReferencesHistory({ course, onOpenSession }) {
                 key={t}
                 type="button"
                 onClick={() => setTypeFilter(t)}
-                className="px-3 py-1 rounded-full text-xs font-semibold border min-h-[34px] capitalize transition-colors"
+                className="px-3 py-1 rounded-full text-xs font-semibold border min-h-[44px] lg:min-h-[34px] capitalize transition-colors"
                 style={
                   active
                     ? { background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--primary-ink)' }
@@ -193,7 +193,7 @@ export function ReferencesHistory({ course, onOpenSession }) {
                     <button
                       type="button"
                       onClick={() => onOpenSession(ref.sessionId)}
-                      className="mono text-[11.5px] font-semibold px-2 py-1 rounded border transition-colors min-h-[28px]"
+                      className="mono text-[11.5px] font-semibold px-2.5 py-1 rounded border transition-colors min-h-[44px] lg:min-h-[28px]"
                       style={{
                         background: 'var(--surface)',
                         borderColor: 'var(--border-strong)',
@@ -260,7 +260,7 @@ export function ReferencesHistory({ course, onOpenSession }) {
                     <button
                       type="button"
                       onClick={() => onOpenSession(entry.session.id)}
-                      className="btn-secondary px-3 text-xs min-h-[38px] shrink-0"
+                      className="btn-secondary px-3 text-xs min-h-[44px] lg:min-h-[38px] shrink-0"
                     >
                       Review
                     </button>

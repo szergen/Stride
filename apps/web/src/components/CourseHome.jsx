@@ -213,7 +213,6 @@ export function CourseHome({
               {activeEntry?.session.estimatedMinutes && (
                 <span className="mono">{activeEntry.session.estimatedMinutes}m</span>
               )}
-              {lastDone && <span>Last completed: {lastDone.session.label} {lastDone.session.title}</span>}
             </div>
             <h1 className="text-[19px] sm:text-[21px] font-bold leading-snug mb-1.5" style={{ color: 'var(--ink)' }}>
               {activeEntry
@@ -223,6 +222,11 @@ export function CourseHome({
             <p className="text-[13.5px] leading-relaxed" style={{ color: 'var(--ink-soft)' }}>
               {activeEntry?.session.goal || activeEntry?.session.exercise || course.description}
             </p>
+            {lastDone && (
+              <p className="text-xs mono mt-2.5 truncate" style={{ color: 'var(--ink-muted)' }}>
+                Last done: {lastDone.shortLabel} · {lastDone.session.title}
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             {activeEntry && (
@@ -240,7 +244,7 @@ export function CourseHome({
               onClick={onOpenCoach}
               className="btn-secondary px-4 text-sm min-h-[44px]"
             >
-              Ask Coach
+              {activeEntry ? `Ask Coach about ${activeEntry.session.label.replace(/^Day\s+/i, 'D')}` : 'Ask Coach'}
             </button>
           </div>
         </div>
@@ -291,7 +295,7 @@ export function CourseHome({
             <button
               type="button"
               onClick={() => setEditing((v) => !v)}
-              className={`${editing ? 'btn-primary' : 'btn-secondary'} inline-flex items-center gap-1.5 px-3.5 text-xs min-h-[40px]`}
+              className={`${editing ? 'btn-primary' : 'btn-secondary'} inline-flex items-center gap-1.5 px-3.5 text-xs min-h-[44px] lg:min-h-[38px]`}
             >
               {editing ? <Check size={14} strokeWidth={2} aria-hidden="true" /> : <Pencil size={14} strokeWidth={1.75} aria-hidden="true" />}
               <span>{editing ? 'Done editing' : 'Edit Plan'}</span>
@@ -309,7 +313,7 @@ export function CourseHome({
                   key={mod.id}
                   type="button"
                   onClick={() => setSelectedModuleId(mod.id)}
-                  className="px-3 py-1.5 rounded-lg border text-[13px] font-semibold inline-flex items-center gap-1.5 min-h-[40px] transition-colors"
+                  className="px-3 py-1.5 rounded-lg border text-[13px] font-semibold inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-[38px] transition-colors"
                   style={
                     active
                       ? { background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--primary-ink)' }
@@ -326,7 +330,7 @@ export function CourseHome({
           </div>
 
           {/* Session List */}
-          <div className="flex flex-col divide-y" style={{ borderColor: 'var(--border)' }}>
+          <div className="flex flex-col">
             {visibleSessions.length === 0 ? (
               <p className="text-sm py-6 text-center" style={{ color: 'var(--ink-muted)' }}>
                 No sessions in this module yet. Toggle Edit Plan to add one.
@@ -334,8 +338,10 @@ export function CourseHome({
             ) : (
               visibleSessions.map((session, idx) => {
                 const isNext = session.id === activeEntry?.session.id;
+                const nextIsActive = visibleSessions[idx + 1]?.id === activeEntry?.session.id;
+                const showBottomBorder = idx < visibleSessions.length - 1 && !isNext && !nextIsActive;
                 const isDone = session.status === 'completed';
-                const badgeBg = isDone ? '#15803D' : isNext ? '#D97706' : '#2563EB';
+                const badgeBg = isDone ? '#15803D' : isNext ? '#B45309' : '#2563EB';
                 const shortDay = session.label.replace(/^Day\s+/i, 'D');
                 return (
                   <div
@@ -353,10 +359,11 @@ export function CourseHome({
                           }
                         : undefined
                     }
-                    className={`flex flex-wrap sm:flex-nowrap items-center gap-3 py-3 px-2.5 rounded-lg transition-colors ${!editing ? 'cursor-pointer hover:bg-[var(--surface-alt)]' : ''}`}
+                    className={`flex flex-wrap sm:flex-nowrap items-center gap-3 py-3 px-2.5 rounded-lg transition-colors ${showBottomBorder ? 'border-b rounded-b-none' : ''} ${!editing ? 'cursor-pointer hover:bg-[var(--surface-alt)]' : ''}`}
                     style={{
                       background: isNext && !editing ? 'var(--active-bg)' : undefined,
-                      borderColor: 'var(--border)'
+                      borderColor: showBottomBorder ? 'var(--border)' : 'transparent',
+                      margin: isNext && !editing ? '2px 0' : undefined
                     }}
                   >
                     <span
@@ -408,7 +415,7 @@ export function CourseHome({
                           type="button"
                           disabled={idx === 0 || visibleSessions[idx - 1]?.status === 'completed' || saving}
                           onClick={() => handleMoveSession(session.id, -1)}
-                          className="w-9 h-9 rounded-md border flex items-center justify-center disabled:opacity-35"
+                          className="w-11 h-11 lg:w-9 lg:h-9 rounded-md border flex items-center justify-center disabled:opacity-35"
                           style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
                           aria-label="Move session up"
                         >
@@ -418,7 +425,7 @@ export function CourseHome({
                           type="button"
                           disabled={idx === visibleSessions.length - 1 || saving}
                           onClick={() => handleMoveSession(session.id, 1)}
-                          className="w-9 h-9 rounded-md border flex items-center justify-center disabled:opacity-35"
+                          className="w-11 h-11 lg:w-9 lg:h-9 rounded-md border flex items-center justify-center disabled:opacity-35"
                           style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
                           aria-label="Move session down"
                         >
@@ -428,7 +435,7 @@ export function CourseHome({
                           type="button"
                           disabled={saving}
                           onClick={() => handleDeleteSession(session.id)}
-                          className="w-9 h-9 rounded-md border flex items-center justify-center"
+                          className="w-11 h-11 lg:w-9 lg:h-9 rounded-md border flex items-center justify-center"
                           style={{ borderColor: 'var(--target-border)', color: 'var(--target)', background: 'var(--target-bg)' }}
                           aria-label="Delete session"
                         >

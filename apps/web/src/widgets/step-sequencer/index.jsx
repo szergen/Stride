@@ -187,9 +187,9 @@ function StepSequencerComponent({ title, props }) {
 
   const getTrackAccent = (name) => {
     const lower = name.toLowerCase();
-    if (lower.includes('kick')) return 'var(--target-dot)';
-    if (lower.includes('snare') || lower.includes('clap')) return 'var(--active-dot)';
-    return 'var(--up-dot)';
+    if (lower.includes('kick')) return '#15803D';
+    if (lower.includes('snare') || lower.includes('clap')) return '#D97706';
+    return '#2563EB';
   };
 
   return (
@@ -229,10 +229,9 @@ function StepSequencerComponent({ title, props }) {
               const next = Number(e.target.value);
               if (Number.isFinite(next) && next >= 40 && next <= 300) setBpm(Math.round(next));
             }}
-            className="mono text-xs font-semibold text-center rounded-lg px-2"
+            className="mono text-xs font-semibold text-center rounded-lg px-2 min-h-[44px] lg:min-h-[38px]"
             style={{
               width: 72,
-              minHeight: 40,
               background: 'var(--surface-alt)',
               border: '1px solid var(--border-strong)',
               color: 'var(--ink)'
@@ -242,8 +241,7 @@ function StepSequencerComponent({ title, props }) {
           <button
             type="button"
             onClick={togglePlay}
-            className="btn-primary inline-flex items-center gap-1.5 px-3.5 text-xs"
-            style={{ minHeight: 40 }}
+            className="btn-primary inline-flex items-center gap-1.5 px-3.5 text-xs min-h-[44px] lg:min-h-[38px]"
           >
             {playing ? <Square size={14} strokeWidth={1.75} aria-hidden="true" /> : <Play size={14} strokeWidth={1.75} aria-hidden="true" />}
             {playing ? 'Stop' : 'Play'}
@@ -251,8 +249,7 @@ function StepSequencerComponent({ title, props }) {
           <button
             type="button"
             onClick={resetPattern}
-            className="btn-secondary inline-flex items-center justify-center px-2.5"
-            style={{ minHeight: 40, minWidth: 40 }}
+            className="btn-secondary inline-flex items-center justify-center px-2.5 min-h-[44px] min-w-[44px] lg:min-h-[38px] lg:min-w-[38px]"
             title="Reset pattern"
             aria-label="Reset pattern"
           >
@@ -304,16 +301,15 @@ function StepSequencerComponent({ title, props }) {
                       onClick={() => toggleStep(ti, si)}
                       aria-label={`${track.name} step ${si + 1} ${isActive ? 'on' : 'off'}`}
                       aria-pressed={isActive}
-                      className="rounded-md transition-colors"
+                      className="rounded-md transition-colors h-11 lg:h-9"
                       style={{
-                        height: 36,
                         background: isActive ? accent : isQuarter ? 'var(--surface-alt)' : 'var(--surface)',
                         border: isNow
-                          ? '2px solid var(--ink)'
+                          ? '2px solid #EF4444'
                           : isActive
                             ? '1px solid transparent'
                             : '1px solid var(--border-strong)',
-                        opacity: isActive ? (isNow ? 1 : 0.9) : 1
+                        opacity: isActive ? (isNow ? 1 : 0.92) : 1
                       }}
                     />
                   );

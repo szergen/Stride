@@ -30,7 +30,7 @@ export function CoachPreviewDrawer({ open, course, onClose }) {
               Study Coach · Gemini
             </h2>
             <p className="text-xs mono mt-0.5" style={{ color: 'var(--ink-muted)' }}>
-              Milestone 3 preview{course ? ` · Plan v${course.version}` : ''}
+              Coming soon{course ? ` · Plan v${course.version}` : ''}
             </p>
           </div>
           <button
@@ -51,7 +51,7 @@ export function CoachPreviewDrawer({ open, course, onClose }) {
           >
             <div className="flex items-center gap-2 text-sm font-semibold mb-1.5" style={{ color: 'var(--ink)' }}>
               <MessageSquare size={16} strokeWidth={1.75} style={{ color: 'var(--active-dot)' }} aria-hidden="true" />
-              <span>AI streaming connects in Milestone 3</span>
+              <span>Live AI coach coming soon</span>
             </div>
             <p className="text-[13.5px] leading-relaxed" style={{ color: 'var(--ink-soft)' }}>
               Your course structure, session wrap-ups, journal entries, and proof artifacts are already saved in the database so the Gemini Study Coach can read them directly once enabled.

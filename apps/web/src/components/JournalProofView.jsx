@@ -159,7 +159,7 @@ export function JournalProofView({
                   setComposerOpen(true);
                 }
               }}
-              className="btn-primary inline-flex items-center gap-1.5 px-3.5 text-xs min-h-[40px]"
+              className="btn-primary inline-flex items-center gap-1.5 px-3.5 text-xs min-h-[44px] lg:min-h-[38px]"
             >
               <Plus size={14} strokeWidth={2} aria-hidden="true" />
               <span>Add note</span>
@@ -215,7 +215,7 @@ export function JournalProofView({
                   key={t}
                   type="button"
                   onClick={() => setTagFilter(t)}
-                  className="px-3 py-1 rounded-full text-xs font-semibold border min-h-[34px] transition-colors"
+                  className="px-3 py-1 rounded-full text-xs font-semibold border min-h-[44px] lg:min-h-[34px] transition-colors"
                   style={
                     active
                       ? { background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--primary-ink)' }
@@ -274,7 +274,7 @@ export function JournalProofView({
                         <button
                           type="button"
                           onClick={() => handleEditEntry(entry)}
-                          className="w-9 h-9 rounded-md flex items-center justify-center hover:bg-[var(--surface-alt)]"
+                          className="w-11 h-11 lg:w-9 lg:h-9 rounded-md flex items-center justify-center hover:bg-[var(--surface-alt)]"
                           style={{ color: 'var(--ink-muted)' }}
                           aria-label="Edit note"
                         >
@@ -284,7 +284,7 @@ export function JournalProofView({
                           type="button"
                           disabled={busy}
                           onClick={() => onDeleteJournal(entry.id)}
-                          className="w-9 h-9 rounded-md flex items-center justify-center hover:bg-[var(--target-bg)]"
+                          className="w-11 h-11 lg:w-9 lg:h-9 rounded-md flex items-center justify-center hover:bg-[var(--target-bg)]"
                           style={{ color: 'var(--ink-muted)' }}
                           aria-label="Delete note"
                         >
@@ -352,7 +352,7 @@ export function JournalProofView({
                       <button
                         type="button"
                         onClick={() => setOpenTargetId(isOpen ? null : target.id)}
-                        className="btn-secondary px-3 text-xs min-h-[38px] inline-flex items-center gap-1.5 shrink-0"
+                        className="btn-secondary px-3 text-xs min-h-[44px] lg:min-h-[38px] inline-flex items-center gap-1.5 shrink-0"
                       >
                         <Paperclip size={13} strokeWidth={1.75} aria-hidden="true" />
                         <span>Attach proof</span>
@@ -393,7 +393,7 @@ export function JournalProofView({
                               type="button"
                               disabled={busy}
                               onClick={() => onRemoveArtifact(target.id, art.id)}
-                              className="w-8 h-8 rounded flex items-center justify-center shrink-0"
+                              className="w-11 h-11 lg:w-8 lg:h-8 rounded flex items-center justify-center shrink-0"
                               style={{ color: 'var(--ink-muted)' }}
                               aria-label={`Remove artifact ${art.title}`}
                             >

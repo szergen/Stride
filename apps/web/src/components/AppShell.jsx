@@ -49,6 +49,12 @@ export function AppShell({
     { id: 'coach', label: 'Coach', short: 'Coach', Icon: MessageSquare, action: onOpenCoach }
   ];
 
+  const shortTitle = (title) => {
+    if (!title) return 'Stride';
+    const match = title.match(/[–-]\s*(.+)$/);
+    return match ? match[1].trim() : title;
+  };
+
   return (
     <div className="min-h-screen flex w-full">
       {/* Desktop Midnight-Enamel Rail */}
@@ -85,6 +91,7 @@ export function AppShell({
                 key={id}
                 type="button"
                 disabled={disabled}
+                aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigate(id)}
                 className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm text-left mb-0.5 min-h-[40px] transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
                 style={{
@@ -123,7 +130,7 @@ export function AppShell({
               <span>Study Coach</span>
             </span>
             <span className="text-[11px] mono" style={{ color: 'var(--rail-muted)' }}>
-              M3
+              Soon
             </span>
           </button>
 
@@ -178,7 +185,7 @@ export function AppShell({
           >
             <div className="text-[13px] font-semibold mb-0.5">Study Coach · Gemini</div>
             <div className="text-xs leading-snug" style={{ color: 'var(--rail-muted)' }}>
-              {demoMode ? 'Preview workspace (sample course)' : 'Live adaptation arrives in Milestone 3'}
+              {demoMode ? 'Preview workspace (sample course)' : 'Adaptive coach preview'}
             </div>
           </button>
 
@@ -205,19 +212,14 @@ export function AppShell({
       {/* Main Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
         <header
-          className="h-14 sm:h-[62px] sticky top-0 z-20 flex items-center justify-between px-3.5 sm:px-5 lg:px-7 gap-3 border-b"
-          style={{
-            background: 'var(--surface)',
-            borderColor: 'var(--border)'
-          }}
+          className="sticky top-0 z-20 flex items-center justify-between px-3.5 sm:px-5 lg:px-7 gap-3 border-b pt-[env(safe-area-inset-top)] min-h-[calc(3.5rem+env(safe-area-inset-top))] sm:min-h-[62px] bg-[var(--rail-bg)] text-[var(--rail-ink)] border-[var(--rail-border)] sm:bg-[var(--surface)] sm:text-[var(--ink)] sm:border-[var(--border)]"
         >
-          {/* Mobile dark header override applied cleanly via responsive wrapper */}
-          <div className="sm:hidden fixed top-0 left-0 right-0 h-14 px-3.5 flex items-center justify-between gap-2 z-30 border-b" style={{ background: 'var(--rail-bg)', color: 'var(--rail-ink)', borderColor: 'var(--rail-border)' }}>
+          <div className="flex sm:hidden items-center justify-between w-full gap-2 py-1.5">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => onNavigate('courses')}
-                className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+                className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
                 style={{ background: 'var(--rail-surface)', border: '1px solid var(--rail-border)', color: 'var(--rail-ink)' }}
                 aria-label="All courses"
               >
@@ -228,13 +230,13 @@ export function AppShell({
                   ? 'All Courses'
                   : activeView === 'invites'
                     ? 'Invite Codes'
-                    : course?.title || 'Stride'}
+                    : shortTitle(course?.title)}
               </span>
             </div>
             <button
               type="button"
               onClick={onToggleTheme}
-              className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+              className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
               style={{ background: 'var(--rail-surface)', border: '1px solid var(--rail-border)', color: 'var(--rail-ink)' }}
               aria-label="Toggle light or dark mode"
             >
@@ -295,6 +297,7 @@ export function AppShell({
                 key={id}
                 type="button"
                 disabled={!course}
+                aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigate(id)}
                 className="px-3.5 py-3 text-[13.5px] font-semibold whitespace-nowrap min-h-[44px] border-b-2 transition-colors disabled:opacity-45"
                 style={{
@@ -339,7 +342,7 @@ export function AppShell({
 
       {/* Mobile Bottom 5-Tab Navigation */}
       <nav
-        className="grid sm:hidden grid-cols-5 fixed bottom-0 left-0 right-0 h-16 z-30 border-t"
+        className="grid sm:hidden grid-cols-5 fixed bottom-0 left-0 right-0 h-[calc(4rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] z-30 border-t"
         style={{
           background: 'var(--rail-bg)',
           borderColor: 'var(--rail-border)'
@@ -354,6 +357,7 @@ export function AppShell({
               key={id}
               type="button"
               disabled={disabled}
+              aria-current={active ? 'page' : undefined}
               onClick={action ? action : () => onNavigate(id)}
               className="relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold min-h-[44px] disabled:opacity-40"
               style={{ color: active ? '#FFFFFF' : 'var(--rail-muted)' }}

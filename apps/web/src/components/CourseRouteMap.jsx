@@ -5,9 +5,46 @@ function shortNodeLabel(modOrder, label) {
   return `W${modOrder}·${cleaned}`;
 }
 
-function truncateLabel(text, max = 14) {
-  if (!text) return '';
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+function trimWords(text, maxChars) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxChars) return clean;
+  const words = clean.split(' ');
+  let out = '';
+  for (const w of words) {
+    const candidate = out ? `${out} ${w}` : w;
+    if (candidate.length > maxChars) break;
+    out = candidate;
+  }
+  return out ? out.replace(/[,&:;/-]+$/, '') : words[0];
+}
+
+function formatModuleStopLabel(mod) {
+  if (mod.shortLabel) return mod.shortLabel;
+  let s = (mod.title || '')
+    .replace(/^Week\s+\d+:\s*/i, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/^From\s+[^&]+?\s+to\s+/i, '')
+    .replace(/\s*&.*$/, '')
+    .replace(/\s*,.*$/, '')
+    .replace(/\bBasic\s+/i, '')
+    .trim();
+  return `W${mod.order} · ${trimWords(s, 13)}`;
+}
+
+function formatTargetStopLabel(target, maxChars = 16) {
+  if (target?.shortLabel) return target.shortLabel;
+  let s = String(target?.title || '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/["'“”]/g, '')
+    .replace(/^(Recorded a|Record one|Record a|Build a|Publish or share your|Write down your|Finish and export your)\s+/i, '')
+    .replace(/\b30[–-]60\s+seconds?\b/gi, '60s')
+    .replace(/\bscreen-capture\b/gi, 'FX')
+    .replace(/\bFX\s+jam\s+playing\s+live\s+FX.*$/i, 'FX Jam')
+    .replace(/\bconcept\s+or\s+decide.*$/i, 'Plan')
+    .replace(/\bcombining\b.*$/i, '')
+    .replace(/\bfirst\s+track\b/gi, 'Publish Track #1')
+    .trim();
+  return trimWords(s, maxChars);
 }
 
 export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
@@ -17,7 +54,6 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
   const activeEntry = findActiveSessionEntry(course);
   const currentId = activeEntry?.session.id || activeSessionId;
 
-  // Build desktop stops: sessions of the active module + overview stops for other modules & targets
   const desktopStops = [];
   const activeModId = activeEntry?.mod.id || course.modules[0].id;
 
@@ -41,12 +77,13 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
         });
     } else {
       const firstSession = mod.sessions.find((s) => s.status !== 'archived');
-      const allDone = mod.sessions.length > 0 && mod.sessions.every((s) => s.status === 'completed' || s.status === 'archived');
-      const shortTitle = mod.title.replace(/^Week\s+\d+:\s*/i, '').split(/[&(]/)[0].trim();
+      const allDone =
+        mod.sessions.length > 0 &&
+        mod.sessions.every((s) => s.status === 'completed' || s.status === 'archived');
       desktopStops.push({
         id: mod.id,
         kind: allDone ? 'done' : 'upcoming',
-        label: `W${mod.order} · ${truncateLabel(shortTitle, 11)}`,
+        label: formatModuleStopLabel(mod),
         position: 'top',
         sessionId: firstSession?.id || null,
         tooltip: mod.title
@@ -59,7 +96,7 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
       desktopStops.push({
         id: target.id,
         kind: target.completed ? 'target-done' : 'target',
-        label: truncateLabel(target.title.replace(/^(Recorded a|Record one|Build a|Publish or share your|Write down your)\s+/i, ''), 16),
+        label: formatTargetStopLabel(target, 16),
         position: 'bottom',
         sessionId: fallbackSession?.id || null,
         tooltip: `Target: ${target.title}`
@@ -77,7 +114,10 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
   }));
 
   const activeIdx = coords.findIndex((c) => c.kind === 'active');
-  const lastDoneIdx = coords.reduce((acc, c, idx) => (c.kind === 'done' || c.kind === 'target-done' ? idx : acc), -1);
+  const lastDoneIdx = coords.reduce(
+    (acc, c, idx) => (c.kind === 'done' || c.kind === 'target-done' ? idx : acc),
+    -1
+  );
   const doneEndX = activeIdx > 0 ? coords[activeIdx].x : lastDoneIdx >= 0 ? coords[lastDoneIdx].x : startX;
   const activeEndX =
     activeIdx >= 0 && activeIdx < coords.length - 1
@@ -86,7 +126,6 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
         ? coords[activeIdx].x
         : doneEndX;
 
-  // Build focused mobile corridor around active session
   const flatActiveIdx = Math.max(0, flat.findIndex((e) => e.session.id === currentId));
   const sliceStart = Math.max(0, flatActiveIdx - 2);
   const slice = flat.slice(sliceStart, sliceStart + 3);
@@ -94,7 +133,10 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
   const mobileStops = slice.map((entry) => ({
     id: entry.session.id,
     kind: entry.session.id === currentId ? 'active' : entry.session.status === 'completed' ? 'done' : 'upcoming',
-    label: entry.session.id === currentId ? `NOW: ${entry.session.label.replace(/^Day\s+/i, 'D')}` : entry.session.label.replace(/^Day\s+/i, 'D'),
+    label:
+      entry.session.id === currentId
+        ? `NOW: ${entry.session.label.replace(/^Day\s+/i, 'D')}`
+        : entry.session.label.replace(/^Day\s+/i, 'D'),
     sessionId: entry.session.id,
     position: 'top'
   }));
@@ -102,14 +144,14 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
     mobileStops.push({
       id: activeTarget.id,
       kind: activeTarget.completed ? 'target-done' : 'target',
-      label: truncateLabel(activeTarget.title.replace(/^(Recorded a|Record one|Build a|Publish or share your|Finish and export your)\s+/i, ''), 14),
+      label: formatTargetStopLabel(activeTarget, 14),
       sessionId: slice[slice.length - 1]?.session.id || null,
       position: 'bottom'
     });
   }
 
   const mStartX = 40;
-  const mEndX = 316;
+  const mEndX = 312;
   const mStep = mobileStops.length > 1 ? (mEndX - mStartX) / (mobileStops.length - 1) : 0;
   const mCoords = mobileStops.map((stop, idx) => ({
     ...stop,
@@ -118,8 +160,10 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
   const mActiveIdx = mCoords.findIndex((c) => c.kind === 'active');
   const mDoneEndX = mActiveIdx > 0 ? mCoords[mActiveIdx].x : mStartX;
 
-  const targetCount =
-    (course.modules || []).reduce((sum, m) => sum + (m.practiceTargets?.length || 0), 0);
+  const targetCount = (course.modules || []).reduce(
+    (sum, m) => sum + (m.practiceTargets?.length || 0),
+    0
+  );
 
   return (
     <div
@@ -132,8 +176,8 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="text-[13.5px] font-bold text-slate-50">
-          Course Route Map: {course.modules.length} {course.modules.length === 1 ? 'Module' : 'Modules'} &amp; {targetCount}{' '}
-          {targetCount === 1 ? 'Target' : 'Targets'}
+          Course Route Map: {course.modules.length} {course.modules.length === 1 ? 'Module' : 'Modules'} &amp;{' '}
+          {targetCount} {targetCount === 1 ? 'Target' : 'Targets'}
         </div>
         <div className="flex flex-wrap items-center gap-3.5 text-xs" style={{ color: 'var(--route-muted)' }}>
           <span className="inline-flex items-center gap-1.5">
@@ -149,7 +193,10 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
             Upcoming
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#EF4444', border: '2px solid #FFFFFF' }} />
+            <span
+              className="w-2.5 h-2.5 rounded-full"
+              style={{ background: '#EF4444', border: '2px solid #FFFFFF' }}
+            />
             Target
           </span>
         </div>
@@ -163,7 +210,16 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
         aria-label={`Course route map for ${course.title}`}
       >
         <line x1={startX} y1="50" x2={doneEndX} y2="50" stroke="#22C55E" strokeWidth="7" strokeLinecap="round" />
-        <line x1={doneEndX} y1="50" x2={endX} y2="50" stroke="#3B82F6" strokeWidth="7" strokeLinecap="round" strokeOpacity="0.55" />
+        <line
+          x1={doneEndX}
+          y1="50"
+          x2={endX}
+          y2="50"
+          stroke="#3B82F6"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeOpacity="0.55"
+        />
         {activeIdx >= 0 && (
           <line x1={doneEndX} y1="50" x2={activeEndX} y2="50" stroke="#F59E0B" strokeWidth="7" strokeLinecap="round" />
         )}
@@ -171,7 +227,7 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
         {coords.map((node) => {
           const isClickable = Boolean(node.sessionId && onOpenSession);
           const textY = node.position === 'bottom' ? 86 : 25;
-          let fill = '#102347';
+          let fill = 'var(--route-bg)';
           let stroke = '#93C5FD';
           let r = 8;
           let sw = 2.5;
@@ -188,7 +244,7 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
             sw = 3.5;
             textFill = '#FDE68A';
           } else if (node.kind === 'target') {
-            fill = '#102347';
+            fill = 'var(--route-bg)';
             stroke = '#EF4444';
             r = 10;
             sw = 3.5;
@@ -243,7 +299,7 @@ export function CourseRouteMap({ course, activeSessionId, onOpenSession }) {
                 ? '#F59E0B'
                 : node.kind === 'target-done'
                   ? '#15803D'
-                  : '#102347';
+                  : 'var(--route-bg)';
           const stroke =
             node.kind === 'target' ? '#EF4444' : node.kind === 'target-done' ? '#86EFAC' : '#FFFFFF';
           const textFill =
