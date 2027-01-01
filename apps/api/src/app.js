@@ -4,6 +4,8 @@ import cors from '@fastify/cors';
 import { createDb, initDb } from './db/client.js';
 import { resolveSession } from './auth/service.js';
 import { authRoutes, SESSION_COOKIE_NAME } from './routes/auth.js';
+import { courseRoutes } from './routes/courses.js';
+import { journalRoutes } from './routes/journal.js';
 
 export async function buildApp(options = {}) {
   const databaseUrl = options.databaseUrl || process.env.DATABASE_URL || 'file:./data/stride.db';
@@ -51,6 +53,8 @@ export async function buildApp(options = {}) {
   app.get('/api/health', async () => ({ status: 'ok', service: '@stride/api' }));
 
   await app.register(authRoutes);
+  await app.register(courseRoutes);
+  await app.register(journalRoutes);
 
   app.addHook('onClose', async () => {
     client.close();
