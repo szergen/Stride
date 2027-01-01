@@ -1,0 +1,201 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --rail-bg: #102347;
+  --rail-surface: #173162;
+  --rail-active: #1E3E7B;
+  --rail-border: #25447F;
+  --rail-ink: #F8FAFC;
+  --rail-muted: #B6CAE8;
+  --bg: #F4F6FA;
+  --surface: #FFFFFF;
+  --surface-alt: #EEF2F8;
+  --border: #D5DCE8;
+  --border-strong: #B8C4D8;
+  --ink: #0F172A;
+  --ink-soft: #334155;
+  --ink-muted: #52627A;
+  --primary: #102347;
+  --primary-ink: #FFFFFF;
+  --primary-hover: #1A3569;
+  --route-bg: #102347;
+  --route-border: #1E3A73;
+  --route-ink: #F8FAFC;
+  --route-muted: #BFD2EE;
+  --done: #15803D;
+  --done-bg: #ECFDF3;
+  --done-border: #BBF7D0;
+  --active: #9A3412;
+  --active-dot: #D97706;
+  --active-bg: #FFFBEB;
+  --active-border: #FCD34D;
+  --up: #1D4ED8;
+  --up-dot: #2563EB;
+  --up-bg: #EFF6FF;
+  --up-border: #BFDBFE;
+  --target: #B91C1C;
+  --target-dot: #DC2626;
+  --target-bg: #FEF2F2;
+  --target-border: #FECACA;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-drawer: -12px 0 36px rgba(15, 23, 42, 0.18);
+}
+
+[data-theme="dark"] {
+  --rail-bg: #080E1E;
+  --rail-surface: #0F1A33;
+  --rail-active: #17284E;
+  --rail-border: #20335C;
+  --rail-ink: #F8FAFC;
+  --rail-muted: #B4C6E4;
+  --bg: #0B1224;
+  --surface: #121E3A;
+  --surface-alt: #182748;
+  --border: #23355E;
+  --border-strong: #324A7E;
+  --ink: #F8FAFC;
+  --ink-soft: #DCE6F7;
+  --ink-muted: #B4C6E4;
+  --primary: #2563EB;
+  --primary-ink: #FFFFFF;
+  --primary-hover: #3B82F6;
+  --route-bg: #0E1933;
+  --route-border: #233868;
+  --route-ink: #F8FAFC;
+  --route-muted: #B4C6E4;
+  --done: #4ADE80;
+  --done-bg: rgba(22, 163, 74, 0.16);
+  --done-border: rgba(74, 222, 128, 0.35);
+  --active: #FCD34D;
+  --active-dot: #F59E0B;
+  --active-bg: rgba(245, 158, 11, 0.16);
+  --active-border: rgba(251, 191, 36, 0.35);
+  --up: #93C5FD;
+  --up-dot: #3B82F6;
+  --up-bg: rgba(59, 130, 246, 0.16);
+  --up-border: rgba(147, 197, 253, 0.32);
+  --target: #FCA5A5;
+  --target-dot: #EF4444;
+  --target-bg: rgba(239, 68, 68, 0.16);
+  --target-border: rgba(252, 165, 165, 0.35);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  min-height: 100%;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(37, 99, 235, 0.24);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--up-dot);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-ink);
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background 150ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background 150ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-alt);
+}
+
+.btn-ghost {
+  color: var(--ink-soft);
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+.field {
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+  min-height: 44px;
+}
+
+.pill-done {
+  background: var(--done-bg);
+  color: var(--done);
+  border: 1px solid var(--done-border);
+}
+
+.pill-active {
+  background: var(--active-bg);
+  color: var(--active);
+  border: 1px solid var(--active-border);
+}
+
+.pill-up {
+  background: var(--up-bg);
+  color: var(--up);
+  border: 1px solid var(--up-border);
+}
+
+.pill-target {
+  background: var(--target-bg);
+  color: var(--target);
+  border: 1px solid var(--target-border);
+}
