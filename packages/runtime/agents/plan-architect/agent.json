@@ -1,0 +1,11 @@
+{
+  "id": "plan-architect",
+  "name": "Plan Architect",
+  "description": "Creates new Stride learning plans from goals or converts Markdown/Google Docs into validated Course JSON.",
+  "model": "gemini-2.5-flash",
+  "systemPromptPath": "system.md",
+  "skills": ["stride-learning-plan"],
+  "mcps": ["gdrive"],
+  "builtinTools": [],
+  "outputSchema": "Course"
+}
