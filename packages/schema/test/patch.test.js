@@ -417,3 +417,180 @@ test('rejects unsafe reorder_upcoming_sessions operations', () => {
   assert.equal(validReorder.ok, true);
   assert.deepEqual(validReorder.course.modules[0].sessions.map(s => s.id), ['sess-done', 'sess-active', 'sess-pending-2', 'sess-pending-1']);
 });
+
+test('forbids archiving an uncompleted drill inside an in_progress session', () => {
+  const course = makeCourseFixture();
+  course.modules[0].sessions[1].drills.push({
+    id: 'drill-active-open',
+    title: 'Open drill in active session',
+    description: 'Should not be deleted by patch.',
+    origin: 'plan',
+    completed: false
+  });
+
+  const result = applyPlanPatch(course, {
+    baseVersion: 3,
+    actor: 'agent',
+    rationale: 'Try deleting open drill from active session.',
+    patchOps: [{ op: 'archive_upcoming_item', itemType: 'drill', itemId: 'drill-active-open' }]
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.code, 'IN_PROGRESS_REWRITE_FORBIDDEN');
+});
+
+test('forbids inserting a session or module before completed sessions', () => {
+  const course = makeCourseFixture();
+
+  const beforeCompletedSession = applyPlanPatch(course, {
+    baseVersion: 3,
+    actor: 'agent',
+    rationale: 'Insert before completed D1.',
+    patchOps: [
+      {
+        op: 'insert_session',
+        moduleId: 'mod-1',
+        position: 0,
+        session: {
+          id: 'sess-early',
+          order: 1,
+          label: 'Day 0',
+          title: 'Early Session',
+          resources: [],
+          drills: [],
+          widgets: [],
+          status: 'pending'
+        }
+      }
+    ]
+  });
+  assert.equal(beforeCompletedSession.ok, false);
+  assert.equal(beforeCompletedSession.code, 'INVALID_REORDER');
+
+  const beforeCompletedModule = applyPlanPatch(course, {
+    baseVersion: 3,
+    actor: 'agent',
+    rationale: 'Insert module before completed Week 1.',
+    patchOps: [
+      {
+        op: 'add_module',
+        position: 0,
+        module: {
+          id: 'mod-0',
+          order: 1,
+          title: 'Week 0',
+          goal: 'Prep',
+          sessions: [],
+          milestones: [],
+          practiceTargets: [],
+          widgets: []
+        }
+      }
+    ]
+  });
+  assert.equal(beforeCompletedModule.ok, false);
+  assert.equal(beforeCompletedModule.code, 'INVALID_REORDER');
+});
+
+test('rejects creation patch ops that fabricate completed state or artifacts', () => {
+  const course = makeCourseFixture();
+
+  const doneDrill = applyPlanPatch(course, {
+    baseVersion: 3,
+    actor: 'agent',
+    rationale: 'Fabricate completed drill.',
+    patchOps: [
+      {
+        op: 'add_drills',
+        sessionId: 'sess-pending-1',
+        drills: [{ id: 'd-fake', title: 'Fake', description: 'Done', origin: 'agent', completed: true }]
+      }
+    ]
+  });
+  assert.equal(doneDrill.ok, false);
+  assert.equal(doneDrill.code, 'INVALID_PATCH');
+
+  const doneMilestone = applyPlanPatch(course, {
+    baseVersion: 3,
+    actor: 'agent',
+    rationale: 'Fabricate completed milestone.',
+    patchOps: [
+      {
+        op: 'add_milestone',
+        moduleId: 'mod-1',
+        milestone: { id: 'ms-fake', title: 'Fake MS', completed: true }
+      }
+    ]
+  });
+  assert.equal(doneMilestone.ok, false);
+  assert.equal(doneMilestone.code, 'INVALID_PATCH');
+
+  const artTarget = applyPlanPatch(course, {
+    baseVersion: 3,
+    actor: 'agent',
+    rationale: 'Fabricate target with artifact.',
+    patchOps: [
+      {
+        op: 'add_practice_target',
+        moduleId: 'mod-1',
+        practiceTarget: {
+          id: 'pt-fake',
+          title: 'Fake target',
+          scope: 'module',
+          completed: false,
+          artifacts: [
+            { id: 'art-fake', practiceTargetId: 'pt-fake', title: 'Fake proof', createdAt: '2027-01-01T12:00:00.000Z' }
+          ]
+        }
+      }
+    ]
+  });
+  assert.equal(artTarget.ok, false);
+  assert.equal(artTarget.code, 'INVALID_PATCH');
+
+  const badNestedSession = applyPlanPatch(course, {
+    baseVersion: 3,
+    actor: 'agent',
+    rationale: 'Fabricate nested completed drill in new session.',
+    patchOps: [
+      {
+        op: 'insert_session',
+        moduleId: 'mod-1',
+        session: {
+          id: 'sess-fake',
+          order: 99,
+          label: 'Day 5',
+          title: 'Fake Session',
+          resources: [],
+          drills: [{ id: 'd-nested-fake', title: 'Nested', description: 'Done', origin: 'agent', completed: true }],
+          widgets: [],
+          status: 'pending'
+        }
+      }
+    ]
+  });
+  assert.equal(badNestedSession.ok, false);
+  assert.equal(badNestedSession.code, 'INVALID_PATCH');
+
+  const badNestedModule = applyPlanPatch(course, {
+    baseVersion: 3,
+    actor: 'agent',
+    rationale: 'Fabricate completed milestone in new module.',
+    patchOps: [
+      {
+        op: 'add_module',
+        module: {
+          id: 'mod-fake',
+          order: 99,
+          title: 'Week 2',
+          goal: 'Fake',
+          sessions: [],
+          milestones: [{ id: 'ms-nested-fake', title: 'Nested MS', completed: true }],
+          practiceTargets: [],
+          widgets: []
+        }
+      }
+    ]
+  });
+  assert.equal(badNestedModule.ok, false);
+  assert.equal(badNestedModule.code, 'INVALID_PATCH');
+});

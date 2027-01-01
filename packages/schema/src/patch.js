@@ -111,6 +111,57 @@ function fail(code, error) {
   return { ok: false, code, error };
 }
 
+function validateFreshDrill(drill) {
+  if (drill.completed || drill.completedAt) {
+    return fail('INVALID_PATCH', `New drill "${drill.id}" cannot start as completed.`);
+  }
+  return null;
+}
+
+function validateFreshMilestone(ms) {
+  if (ms.completed || ms.completedAt) {
+    return fail('INVALID_PATCH', `New milestone "${ms.id}" cannot start as completed.`);
+  }
+  return null;
+}
+
+function validateFreshPracticeTarget(target) {
+  if (target.completed || target.completedAt) {
+    return fail('INVALID_PATCH', `New practice target "${target.id}" cannot start as completed.`);
+  }
+  if (target.artifacts.length > 0) {
+    return fail('INVALID_PATCH', `New practice target "${target.id}" cannot include pre-attached artifacts.`);
+  }
+  return null;
+}
+
+function validateFreshSession(session) {
+  if (session.status !== 'pending' || session.completedAt) {
+    return fail('INVALID_PATCH', `Inserted session "${session.id}" must start with pending status.`);
+  }
+  for (const drill of session.drills) {
+    const err = validateFreshDrill(drill);
+    if (err) return err;
+  }
+  return null;
+}
+
+function validateFreshModule(mod) {
+  for (const session of mod.sessions) {
+    const err = validateFreshSession(session);
+    if (err) return err;
+  }
+  for (const ms of mod.milestones) {
+    const err = validateFreshMilestone(ms);
+    if (err) return err;
+  }
+  for (const target of mod.practiceTargets) {
+    const err = validateFreshPracticeTarget(target);
+    if (err) return err;
+  }
+  return null;
+}
+
 function renumber(list) {
   list.forEach((item, idx) => {
     item.order = idx + 1;
@@ -187,6 +238,10 @@ export function applyPlanPatch(course, patchInput) {
         if (ref.session.status === 'completed') {
           return fail('COMPLETED_ITEM_IMMUTABLE', `Cannot add drills to completed session "${op.sessionId}".`);
         }
+        for (const drill of op.drills) {
+          const err = validateFreshDrill(drill);
+          if (err) return err;
+        }
         ref.session.drills.push(...op.drills);
         break;
       }
@@ -204,10 +259,14 @@ export function applyPlanPatch(course, patchInput) {
       case 'insert_session': {
         const mod = next.modules.find((m) => m.id === op.moduleId);
         if (!mod) return fail('NOT_FOUND', `Module "${op.moduleId}" not found.`);
-        if (op.session.status === 'completed') {
-          return fail('INVALID_PATCH', 'Inserted sessions cannot start with completed status.');
-        }
+        const freshErr = validateFreshSession(op.session);
+        if (freshErr) return freshErr;
         const pos = op.position === undefined ? mod.sessions.length : Math.min(op.position, mod.sessions.length);
+        for (let i = pos; i < mod.sessions.length; i++) {
+          if (mod.sessions[i].status === 'completed') {
+            return fail('INVALID_REORDER', `Cannot insert session before completed session "${mod.sessions[i].id}".`);
+          }
+        }
         mod.sessions.splice(pos, 0, op.session);
         renumber(mod.sessions);
         break;
@@ -251,7 +310,14 @@ export function applyPlanPatch(course, patchInput) {
       }
 
       case 'add_module': {
+        const freshErr = validateFreshModule(op.module);
+        if (freshErr) return freshErr;
         const pos = op.position === undefined ? next.modules.length : Math.min(op.position, next.modules.length);
+        for (let i = pos; i < next.modules.length; i++) {
+          if (next.modules[i].sessions.some((s) => s.status === 'completed')) {
+            return fail('INVALID_REORDER', `Cannot insert module before module "${next.modules[i].id}" containing completed sessions.`);
+          }
+        }
         next.modules.splice(pos, 0, op.module);
         renumber(next.modules);
         break;
@@ -260,17 +326,22 @@ export function applyPlanPatch(course, patchInput) {
       case 'add_milestone': {
         const mod = next.modules.find((m) => m.id === op.moduleId);
         if (!mod) return fail('NOT_FOUND', `Module "${op.moduleId}" not found.`);
+        const freshErr = validateFreshMilestone(op.milestone);
+        if (freshErr) return freshErr;
         mod.milestones.push({ ...op.milestone, moduleId: op.moduleId });
         break;
       }
 
       case 'add_practice_target': {
+        const freshErr = validateFreshPracticeTarget(op.practiceTarget);
+        if (freshErr) return freshErr;
         if (op.moduleId) {
           const mod = next.modules.find((m) => m.id === op.moduleId);
           if (!mod) return fail('NOT_FOUND', `Module "${op.moduleId}" not found.`);
           mod.practiceTargets.push({ ...op.practiceTarget, scope: 'module', moduleId: op.moduleId });
         } else {
-          next.overarchingTargets.push({ ...op.practiceTarget, scope: 'course' });
+          const { moduleId: _unused, ...targetWithoutModule } = op.practiceTarget;
+          next.overarchingTargets.push({ ...targetWithoutModule, scope: 'course' });
         }
         break;
       }
@@ -293,6 +364,9 @@ export function applyPlanPatch(course, patchInput) {
           }
           if (ref.session.status === 'completed') {
             return fail('COMPLETED_ITEM_IMMUTABLE', `Drill "${op.itemId}" belongs to a completed session.`);
+          }
+          if (ref.session.status === 'in_progress') {
+            return fail('IN_PROGRESS_REWRITE_FORBIDDEN', `Cannot remove drill "${op.itemId}" from an in-progress session.`);
           }
           ref.list.splice(ref.index, 1);
         } else if (ref.kind === 'milestone') {
