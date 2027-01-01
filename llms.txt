@@ -1,0 +1,29 @@
+# Stride
+
+> Adaptive AI learning dashboard that turns natural-language learning plans (Google Docs, Markdown guides, or prompts) into living, responsive dashboards with non-destructive Gemini plan adaptation, modular skills/MCPs/widgets, and a clean web/PWA experience.
+
+## Docs & Specs
+
+- [Design Specification](docs/specs/2027-01-01-stride-design.md): Full product and architecture specification (approaches, UX screens, data model, patch invariants, plugin runtime, invite-only auth/quotas, WebMCP, and outbound Stride MCP server roadmap).
+- [Schema & Patch Contract](docs/architecture/schema-and-patch-contract.md): Canonical `@stride/schema` Zod entities, widget validation, the 10 non-destructive patch operations, immutability invariants, and *Koala Sampler* mapping.
+- [Milestone 1 Manual Test Plan](docs/testing/milestone-1-manual-test.md): Verification checklist for Milestone 1 foundation deliverables.
+- [Product Truth](PRODUCT.md): Users, operating context, capabilities, anti-goals, and principles.
+- [Agent Guide](AGENTS.md): Monorepo layout, commands, plugin rules, and per-feature Definition of Done.
+
+## Packages
+
+- [`packages/schema`](packages/schema/src/index.js) (`@stride/schema`): Zod schemas (`Course`, `Module`, `Session`, `Resource`, `Drill`, `Milestone`, `PracticeTarget`, `Artifact`, `JournalEntry`, `WidgetConfig`, `PlanRevision`, `Conversation`, `ChatMessage`), `validateCourse()`, `classifyPatchConfirmation()`, `applyPlanPatch()`, and `loadKoalaSamplerFixture()`.
+- [`packages/runtime`](packages/runtime/src/index.js) (`@stride/runtime`): Modular plugin runtime. Milestone 1 ships `parseSkillMarkdown()`, `discoverSkills()`, and the [`stride-learning-plan`](packages/runtime/skills/stride-learning-plan/SKILL.md) skill.
+
+## Case Study Fixture
+
+- [Koala Sampler Source Markdown](packages/schema/fixtures/koala-sampler-plan.md)
+- [Koala Sampler Validated Course JSON](packages/schema/fixtures/koala-sampler-course.json)
+
+## Roadmap
+
+- **Pre-Code UI Mock Gate:** Completed — *Enamel Route Map* visual world approved across desktop, iPad tablet, and mobile (light & dark modes).
+- **Milestone 1 (Complete):** Repo foundation, `@stride/schema`, non-destructive patch engine, *Koala Sampler* fixture, `stride-learning-plan` skill, `AGENTS.md`, `llms.txt`, and docs.
+- **Milestone 2 (Planned):** `apps/web` (React + Vite + Tailwind PWA) and `apps/api` (Fastify + Drizzle `libsql` + invite-only auth + manual CRUD + References & Completed History + Widget Registry).
+- **Milestone 3 (Planned):** Gemini plugin runtime (`plan-architect`, `study-coach`, MCP bridge, persistent multi-thread chat, live quota enforcement).
+- **Milestone 4 (Planned):** Hosted Turso/libSQL deployment, `/llms.txt` route, outbound Stride MCP server (`packages/mcp-server`), and WebMCP (`navigator.modelContext`).
