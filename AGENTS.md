@@ -73,8 +73,9 @@ Stride/
   - Design System: [DESIGN.md](DESIGN.md) · Surface Brief: [.impeccable/surfaces/apps-web.md](.impeccable/surfaces/apps-web.md)
   - Manual test plan: [docs/testing/milestone-2-manual-test.md](docs/testing/milestone-2-manual-test.md)
   - Visual world: **Enamel Route Map** (`wayfinding-cartography-signage-midnight-transit-diagram`), light & dark mode parity, responsive across mobile (`<640px`), tablet (`640px–1023px`), and desktop (`>=1024px`).
-  - Widgets (`apps/web/src/widgets/`): Vite `import.meta.glob` auto-discovery, `WidgetRenderer` unknown/invalid-props fallback cards, built-in `step-sequencer` (Web Audio API synth), `reference-card`, and `practice-timer`.
-  - Dev-only visual capture mode: `/?preview=demo` (guarded by `import.meta.env.DEV`) loads the *Koala Sampler* fixture in memory without authentication.
+  - Widgets (`apps/web/src/widgets/`): `registerBuiltins.js` unconditional Vite `import.meta.glob` auto-discovery into `widgetRegistry.js` (pure ESM helper `registerWidgetsFromModules` + `buildWidgetDemoConfig`), optional self-documenting metadata (`category`, `description`, `demoTitle`, `demoProps`), `WidgetRenderer` unknown/invalid-props fallback cards, built-in `step-sequencer` (Web Audio API synth), `reference-card`, and `practice-timer`.
+  - Public Widget & UI Catalog (`/widgets` and `/catalog`): zero-auth route ([WidgetCatalog.jsx](apps/web/src/components/WidgetCatalog.jsx)) showcasing all auto-discovered widgets with live previews + copyable JSON configs, fallback states, and selective `shadcn/ui` / Radix primitives (`apps/web/src/components/ui/`: `Button`, `Badge`, `Tabs`, `Dialog`, `Slider`, `Accordion`, `Tooltip`). Manual test plan: [docs/testing/milestone-2.1-ui-catalog-manual-test.md](docs/testing/milestone-2.1-ui-catalog-manual-test.md).
+  - Dev-only visual capture mode: `/?preview=demo` (optional `&view=session`, guarded by `import.meta.env.DEV`) loads the *Koala Sampler* fixture in memory without authentication.
 
 ## Strict Repository Rules
 

@@ -119,6 +119,14 @@ function PracticeTimerComponent({ title, props }) {
 export default {
   type: 'practice-timer',
   label: 'Practice Timer',
+  category: 'practice',
+  description:
+    'Focused countdown timer with tabular mono clock, Start/Pause/Restart controls, reset button, and progress bar for timed practice blocks.',
+  demoTitle: 'Live FX Jam Timer',
+  demoProps: {
+    durationMinutes: 15,
+    label: 'Perform tab jam'
+  },
   propsSchema: PracticeTimerPropsSchema,
   Component: PracticeTimerComponent
 };

@@ -43,6 +43,17 @@ function ReferenceCardComponent({ title, props }) {
 export default {
   type: 'reference-card',
   label: 'Reference Card',
+  category: 'reference',
+  description:
+    'Tabular key/value cheat sheet for quick lookups such as shortcuts, terminology, tool screens, or syntax reminders during practice.',
+  demoTitle: 'Koala 3 Main Screens',
+  demoProps: {
+    items: [
+      { label: 'Sample', value: 'Record or import sounds onto pads', note: 'Use wired headphones for zero-latency pad playing' },
+      { label: 'Sequence', value: 'Build 4-bar loops and patterns' },
+      { label: 'Perform', value: 'Play live FX (Filter, Reverb, Delay, Stutter)' }
+    ]
+  },
   propsSchema: ReferenceCardPropsSchema,
   Component: ReferenceCardComponent
 };

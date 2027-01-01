@@ -9,6 +9,7 @@ Instead of hard-coding static checklists or burying progress in long docs, Strid
 - **Pre-Code UI Mock Gate:** Approved — **Enamel Route Map** visual world (light & dark mode parity across desktop, iPad tablet, and mobile). See [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md), and [.impeccable/surfaces/apps-web.md](.impeccable/surfaces/apps-web.md).
 - **Milestone 1 (Complete):** Monorepo foundation, `@stride/schema` (Zod entities + non-destructive patch engine), real *Koala Sampler* fixture, `@stride/runtime` skill loader + `stride-learning-plan` skill, `AGENTS.md`, `llms.txt`, and Milestone 1 docs.
 - **Milestone 2 (Complete):** Full-stack Core App MVP — `@stride/api` (Fastify + Drizzle `libsql`, invite-only auth, owner invites, free-tier quota scaffolding, optimistic-locked plan CRUD, wrap-up, proof artifacts, Markdown/JSON export, journal CRUD) and `@stride/web` (React + Vite + Tailwind PWA implementing *Enamel Route Map*, References & Completed History, Learning Journal & Proof Shelf, pluggable Domain Widget Registry with `step-sequencer` / `reference-card` / `practice-timer`, and honest Milestone 3 Coach Preview Drawer).
+- **Milestone 2.1 (Complete):** Public zero-auth **Widget & UI Catalog** (`/widgets`, `/catalog`) auto-rendering all registered domain widgets with live previews and copyable JSON configs, plus selective *Enamel Route Map*-themed `shadcn/ui` / Radix primitives (`apps/web/src/components/ui/`: `Button`, `Badge`, `Tabs`, `Dialog`, `Slider`, `Accordion`, `Tooltip`).
 - **Next — Milestone 3:** Gemini Agent runtime, persistent multi-thread Study Coach streaming, Living Recap generation, non-destructive plan patch previews, and live token quota tracking.
 
 ## Repository Layout
@@ -65,6 +66,7 @@ npm run dev:web           # Starts @stride/web only
 - [API & Domain Widget Architecture](docs/architecture/api-and-widgets.md)
 - [Milestone 1 Manual Test Plan](docs/testing/milestone-1-manual-test.md)
 - [Milestone 2 Manual Test Plan](docs/testing/milestone-2-manual-test.md)
+- [Milestone 2.1 UI & Widget Catalog Manual Test Plan](docs/testing/milestone-2.1-ui-catalog-manual-test.md)
 - [Stride Learning Plan Skill](packages/runtime/skills/stride-learning-plan/SKILL.md)
 - [AGENTS.md](AGENTS.md) · [llms.txt](llms.txt)
 

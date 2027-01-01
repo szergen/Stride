@@ -10,6 +10,7 @@
 - [API & Domain Widget Architecture](docs/architecture/api-and-widgets.md): `@stride/api` Drizzle libSQL schema, auth/invite/quota rules, REST contract, and `@stride/web` pluggable widget registry.
 - [Milestone 1 Manual Test Plan](docs/testing/milestone-1-manual-test.md): Verification checklist for Milestone 1 foundation deliverables.
 - [Milestone 2 Manual Test Plan](docs/testing/milestone-2-manual-test.md): End-to-end manual checklist across desktop, iPad PWA, and mobile in light and dark modes.
+- [Milestone 2.1 UI & Widget Catalog Manual Test Plan](docs/testing/milestone-2.1-ui-catalog-manual-test.md): Manual verification for the public `/widgets` catalog route and selective `shadcn/ui` primitives.
 - [Product Truth](PRODUCT.md): Users, operating context, capabilities, anti-goals, and principles.
 - [Agent Guide](AGENTS.md): Monorepo layout, commands, plugin rules, and per-feature Definition of Done.
 
@@ -30,5 +31,6 @@
 - **Pre-Code UI Mock Gate:** Completed — *Enamel Route Map* visual world approved across desktop, iPad tablet, and mobile (light & dark modes).
 - **Milestone 1 (Complete):** Repo foundation, `@stride/schema`, non-destructive patch engine, *Koala Sampler* fixture, `stride-learning-plan` skill, `AGENTS.md`, `llms.txt`, and docs.
 - **Milestone 2 (Complete):** `apps/api` and `apps/web` Core App MVP, invite-only auth, manual CRUD, References & Completed History, Journal & Proof Shelf, Widget Registry, and `DESIGN.md`.
+- **Milestone 2.1 (Complete):** Public zero-auth `/widgets` & `/catalog` showcase with self-documenting widget metadata (`demoProps`, `description`, `category`) and selective *Enamel Route Map*-themed `shadcn/ui` / Radix primitives in `apps/web/src/components/ui/`.
 - **Milestone 3 (Planned):** Gemini plugin runtime (`plan-architect`, `study-coach`, MCP bridge, persistent multi-thread chat, live quota enforcement).
 - **Milestone 4 (Planned):** Hosted Turso/libSQL deployment, `/llms.txt` route, outbound Stride MCP server (`packages/mcp-server`), and WebMCP (`navigator.modelContext`).

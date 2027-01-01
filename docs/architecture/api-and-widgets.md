@@ -90,12 +90,14 @@ apps/web/src/widgets/
 └── practice-timer/index.jsx
 ```
 
-- **Auto-discovery:** `widgetRegistry.js` uses `import.meta.glob('./*/index.jsx', { eager: true })` in Vite builds (guarded when `import.meta.glob` is unavailable in Node unit tests).
-- **Widget module contract:** Each folder exports a default object `{ type, label, propsSchema, Component }`.
+- **Auto-discovery:** `registerBuiltins.js` executes an unconditional `import.meta.glob('./*/index.jsx', { eager: true })` and passes discovered modules to `registerWidgetsFromModules()` in `widgetRegistry.js` (keeping `widgetRegistry.js` pure ESM for Node tests).
+- **Widget module contract:** Each folder exports a default object `{ type, label, propsSchema, Component }` plus optional catalog metadata (`category`, `description`, `demoTitle`, `demoProps`). `buildWidgetDemoConfig(widget)` converts that metadata into a renderable `WidgetConfig` snippet.
 - **Safe resolution:** `resolveWidgetConfig(config, registry)` returns:
   - `{ mode: 'render', widget, props }` when registered and valid against `propsSchema`.
   - `{ mode: 'unknown', widgetType, reason }` when `widgetType` is unregistered.
   - `{ mode: 'invalid_props', widget, issues, reason }` when props fail Zod validation.
+- **Public Widget & UI Catalog (`/widgets` & `/catalog`):** [`WidgetCatalog.jsx`](../../apps/web/src/components/WidgetCatalog.jsx) is a zero-auth route that skips `api.me()` and auto-renders every registered widget from `listWidgets()` alongside copyable JSON configs, interactive UI primitives, and fallback cards.
+- **Selective `shadcn/ui` primitives (`apps/web/src/components/ui/`):** Plain ESM JSX Radix + Tailwind primitives (`Button`, `Badge`, `Tabs`, `Dialog`, `Slider`, `Accordion`, `Tooltip`) wired directly to *Enamel Route Map* tokens in `theme.css` via `cn()` (`apps/web/src/lib/cn.js`) and `cva`. Existing Milestone 2 screens were left unchanged; new interactive Milestone 3+ flows and future domain widgets reuse these primitives.
 - **Built-in widgets:**
   - `step-sequencer`: Interactive 16-step pad grid with Web Audio API kick/snare/hi-hat synthesis, editable BPM, Play/Stop, and Reset.
   - `reference-card`: Tabular key/value cheat-sheet rows.
