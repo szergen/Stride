@@ -1,0 +1,1240 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-01T19:48:00.000Z",
+  "title": "Design System: Stride",
+  "extensions": {
+    "colorMeta": {
+      "rail-enamel": {
+        "role": "neutral",
+        "displayName": "Rail Enamel (Light)",
+        "canonical": "#102347",
+        "tonalRamp": [
+          "#060D1B",
+          "#0B1830",
+          "#102347",
+          "#1A3569",
+          "#2D5299",
+          "#557AC0",
+          "#95B0E0",
+          "#DCE6F7"
+        ]
+      },
+      "rail-enamel-dark": {
+        "role": "neutral",
+        "displayName": "Rail Enamel (Dark)",
+        "canonical": "#080E1E",
+        "tonalRamp": [
+          "#040711",
+          "#080E1E",
+          "#0E1933",
+          "#182A52",
+          "#294580",
+          "#4F71B5",
+          "#8FA8DB",
+          "#DAE4F5"
+        ]
+      },
+      "rail-surface": {
+        "role": "neutral",
+        "displayName": "Rail Surface (Light)",
+        "canonical": "#173162",
+        "tonalRamp": [
+          "#081226",
+          "#0F2142",
+          "#173162",
+          "#234688",
+          "#3B65B0",
+          "#658AD0",
+          "#9EB9E6",
+          "#DFE9F8"
+        ]
+      },
+      "rail-surface-dark": {
+        "role": "neutral",
+        "displayName": "Rail Surface (Dark)",
+        "canonical": "#0F1A33",
+        "tonalRamp": [
+          "#050914",
+          "#0A1224",
+          "#0F1A33",
+          "#1B2E57",
+          "#2F4C8A",
+          "#5675B5",
+          "#93AADA",
+          "#DCE5F5"
+        ]
+      },
+      "rail-active": {
+        "role": "neutral",
+        "displayName": "Rail Active (Light)",
+        "canonical": "#1E3E7B",
+        "tonalRamp": [
+          "#09142B",
+          "#132952",
+          "#1E3E7B",
+          "#2B56A6",
+          "#4473C7",
+          "#6E96DE",
+          "#A3BFEA",
+          "#E0EBF9"
+        ]
+      },
+      "rail-active-dark": {
+        "role": "neutral",
+        "displayName": "Rail Active (Dark)",
+        "canonical": "#17284E",
+        "tonalRamp": [
+          "#070E1C",
+          "#0F1B36",
+          "#17284E",
+          "#243E75",
+          "#3A5CA3",
+          "#6484C4",
+          "#9BB3E0",
+          "#DEE7F7"
+        ]
+      },
+      "rail-border": {
+        "role": "neutral",
+        "displayName": "Rail Border (Light)",
+        "canonical": "#25447F",
+        "tonalRamp": [
+          "#0B152A",
+          "#172C54",
+          "#25447F",
+          "#345CA8",
+          "#4D79C9",
+          "#769BE0",
+          "#A9C4EC",
+          "#E2ECFA"
+        ]
+      },
+      "rail-border-dark": {
+        "role": "neutral",
+        "displayName": "Rail Border (Dark)",
+        "canonical": "#20335C",
+        "tonalRamp": [
+          "#0A101F",
+          "#14203B",
+          "#20335C",
+          "#2E4A85",
+          "#4769AD",
+          "#708EC9",
+          "#A3B9E3",
+          "#E0E9F8"
+        ]
+      },
+      "rail-ink": {
+        "role": "neutral",
+        "displayName": "Rail Ink",
+        "canonical": "#F8FAFC",
+        "tonalRamp": [
+          "#1C2430",
+          "#384457",
+          "#58687F",
+          "#7D8FA8",
+          "#A3B4CA",
+          "#C6D3E3",
+          "#E3EBF3",
+          "#F8FAFC"
+        ]
+      },
+      "rail-muted": {
+        "role": "neutral",
+        "displayName": "Rail Muted (Light)",
+        "canonical": "#B6CAE8",
+        "tonalRamp": [
+          "#152133",
+          "#273B59",
+          "#3E5982",
+          "#5B7AA8",
+          "#7E9CC7",
+          "#A3BBE0",
+          "#C8D8F0",
+          "#EBF1FA"
+        ]
+      },
+      "rail-muted-dark": {
+        "role": "neutral",
+        "displayName": "Rail Muted (Dark)",
+        "canonical": "#B4C6E4",
+        "tonalRamp": [
+          "#141F30",
+          "#263854",
+          "#3D557D",
+          "#5A76A6",
+          "#7D98C4",
+          "#A1B8DC",
+          "#C6D6EE",
+          "#EBF0F9"
+        ]
+      },
+      "canvas-porcelain": {
+        "role": "neutral",
+        "displayName": "Canvas Porcelain",
+        "canonical": "#F4F6FA",
+        "tonalRamp": [
+          "#1D232E",
+          "#374154",
+          "#55637D",
+          "#7888A6",
+          "#9FAEC7",
+          "#C2CDE0",
+          "#DEE5F0",
+          "#F4F6FA"
+        ]
+      },
+      "canvas-midnight": {
+        "role": "neutral",
+        "displayName": "Canvas Midnight",
+        "canonical": "#0B1224",
+        "tonalRamp": [
+          "#050912",
+          "#0B1224",
+          "#121E3A",
+          "#1E305C",
+          "#334E8C",
+          "#5B78B5",
+          "#96ADDB",
+          "#DDE6F6"
+        ]
+      },
+      "surface-card": {
+        "role": "neutral",
+        "displayName": "Surface Card (Light)",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#1E232B",
+          "#3A4250",
+          "#596475",
+          "#7C889C",
+          "#A0AAB9",
+          "#C2C9D4",
+          "#E2E6EC",
+          "#FFFFFF"
+        ]
+      },
+      "surface-card-dark": {
+        "role": "neutral",
+        "displayName": "Surface Card (Dark)",
+        "canonical": "#121E3A",
+        "tonalRamp": [
+          "#060B17",
+          "#0C1428",
+          "#121E3A",
+          "#1E315E",
+          "#334F91",
+          "#5B78BA",
+          "#96AEE0",
+          "#DCE6F7"
+        ]
+      },
+      "surface-alt": {
+        "role": "neutral",
+        "displayName": "Surface Alt (Light)",
+        "canonical": "#EEF2F8",
+        "tonalRamp": [
+          "#1A2230",
+          "#334057",
+          "#50617F",
+          "#7286A8",
+          "#97A8C7",
+          "#BAC7DE",
+          "#D9E1EF",
+          "#EEF2F8"
+        ]
+      },
+      "surface-alt-dark": {
+        "role": "neutral",
+        "displayName": "Surface Alt (Dark)",
+        "canonical": "#182748",
+        "tonalRamp": [
+          "#080E1B",
+          "#101A32",
+          "#182748",
+          "#253D70",
+          "#3B5B9E",
+          "#6483C2",
+          "#9CB4E0",
+          "#DFE8F7"
+        ]
+      },
+      "border-default": {
+        "role": "neutral",
+        "displayName": "Border Default (Light)",
+        "canonical": "#D5DCE8",
+        "tonalRamp": [
+          "#1A212E",
+          "#323E54",
+          "#4E5E7A",
+          "#6F82A1",
+          "#93A4BE",
+          "#B4C1D6",
+          "#D5DCE8",
+          "#EEF2F7"
+        ]
+      },
+      "border-default-dark": {
+        "role": "neutral",
+        "displayName": "Border Default (Dark)",
+        "canonical": "#23355E",
+        "tonalRamp": [
+          "#0B1221",
+          "#16223D",
+          "#23355E",
+          "#334D87",
+          "#4D6CB0",
+          "#7691CC",
+          "#A8BCE3",
+          "#E2EAF8"
+        ]
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Border Strong (Light)",
+        "canonical": "#B8C4D8",
+        "tonalRamp": [
+          "#17202E",
+          "#2C3B54",
+          "#445A7A",
+          "#637CA1",
+          "#859CBE",
+          "#A8BAD4",
+          "#CCD6E6",
+          "#ECF0F6"
+        ]
+      },
+      "border-strong-dark": {
+        "role": "neutral",
+        "displayName": "Border Strong (Dark)",
+        "canonical": "#324A7E",
+        "tonalRamp": [
+          "#0F182B",
+          "#1F2F52",
+          "#324A7E",
+          "#4665A8",
+          "#6584C7",
+          "#8BA4D9",
+          "#B8C9EB",
+          "#E6EDF9"
+        ]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Ink Primary (Light)",
+        "canonical": "#0F172A",
+        "tonalRamp": [
+          "#0F172A",
+          "#1E293B",
+          "#334155",
+          "#475569",
+          "#64748B",
+          "#94A3B8",
+          "#CBD5E1",
+          "#F1F5F9"
+        ]
+      },
+      "ink-primary-dark": {
+        "role": "neutral",
+        "displayName": "Ink Primary (Dark)",
+        "canonical": "#F8FAFC",
+        "tonalRamp": [
+          "#0F172A",
+          "#1E293B",
+          "#334155",
+          "#52627A",
+          "#7A8CA6",
+          "#A7B6CB",
+          "#D6DFEC",
+          "#F8FAFC"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft (Light)",
+        "canonical": "#334155",
+        "tonalRamp": [
+          "#0F172A",
+          "#1E293B",
+          "#334155",
+          "#475569",
+          "#64748B",
+          "#94A3B8",
+          "#CBD5E1",
+          "#F1F5F9"
+        ]
+      },
+      "ink-soft-dark": {
+        "role": "neutral",
+        "displayName": "Ink Soft (Dark)",
+        "canonical": "#DCE6F7",
+        "tonalRamp": [
+          "#162238",
+          "#2B3D5E",
+          "#435A85",
+          "#617AA8",
+          "#839CC7",
+          "#A8BCE0",
+          "#CBD8EE",
+          "#ECF1F9"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted (Light)",
+        "canonical": "#52627A",
+        "tonalRamp": [
+          "#141D2B",
+          "#263347",
+          "#3B4A61",
+          "#52627A",
+          "#73839B",
+          "#98A6BA",
+          "#C2CBD8",
+          "#E9EDF2"
+        ]
+      },
+      "ink-muted-dark": {
+        "role": "neutral",
+        "displayName": "Ink Muted (Dark)",
+        "canonical": "#B4C6E4",
+        "tonalRamp": [
+          "#141F30",
+          "#263854",
+          "#3D557D",
+          "#5A76A6",
+          "#7D98C4",
+          "#A1B8DC",
+          "#C6D6EE",
+          "#EBF0F9"
+        ]
+      },
+      "action-primary": {
+        "role": "primary",
+        "displayName": "Enamel Primary Action (Light)",
+        "canonical": "#102347",
+        "tonalRamp": [
+          "#060D1B",
+          "#0B1830",
+          "#102347",
+          "#1A3569",
+          "#2D5299",
+          "#557AC0",
+          "#95B0E0",
+          "#DCE6F7"
+        ]
+      },
+      "action-primary-hover": {
+        "role": "primary",
+        "displayName": "Enamel Primary Hover (Light)",
+        "canonical": "#1A3569",
+        "tonalRamp": [
+          "#081124",
+          "#102145",
+          "#1A3569",
+          "#264B91",
+          "#3D67B5",
+          "#668CD1",
+          "#A0BAE8",
+          "#DFE9F8"
+        ]
+      },
+      "action-primary-dark": {
+        "role": "primary",
+        "displayName": "Cobalt Primary Action (Dark)",
+        "canonical": "#2563EB",
+        "tonalRamp": [
+          "#0B1E4A",
+          "#13327A",
+          "#1D4ED8",
+          "#2563EB",
+          "#3B82F6",
+          "#60A5FA",
+          "#93C5FD",
+          "#DBEAFE"
+        ]
+      },
+      "action-primary-hover-dark": {
+        "role": "primary",
+        "displayName": "Cobalt Primary Hover (Dark)",
+        "canonical": "#3B82F6",
+        "tonalRamp": [
+          "#0D2254",
+          "#16398C",
+          "#2155C7",
+          "#3B82F6",
+          "#60A5FA",
+          "#85BCFC",
+          "#B2D6FD",
+          "#E0EFFD"
+        ]
+      },
+      "action-ink": {
+        "role": "neutral",
+        "displayName": "Action Ink",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#1E232B",
+          "#3A4250",
+          "#596475",
+          "#7C889C",
+          "#A0AAB9",
+          "#C2C9D4",
+          "#E2E6EC",
+          "#FFFFFF"
+        ]
+      },
+      "route-bg": {
+        "role": "neutral",
+        "displayName": "Route Banner Ground (Light)",
+        "canonical": "#102347",
+        "tonalRamp": [
+          "#060D1B",
+          "#0B1830",
+          "#102347",
+          "#1A3569",
+          "#2D5299",
+          "#557AC0",
+          "#95B0E0",
+          "#DCE6F7"
+        ]
+      },
+      "route-bg-dark": {
+        "role": "neutral",
+        "displayName": "Route Banner Ground (Dark)",
+        "canonical": "#0E1933",
+        "tonalRamp": [
+          "#050A14",
+          "#091226",
+          "#0E1933",
+          "#1A2E59",
+          "#2E4B8C",
+          "#5473B5",
+          "#91A9DB",
+          "#DCE5F5"
+        ]
+      },
+      "route-border": {
+        "role": "neutral",
+        "displayName": "Route Banner Border (Light)",
+        "canonical": "#1E3A73",
+        "tonalRamp": [
+          "#091326",
+          "#12264D",
+          "#1E3A73",
+          "#2C529E",
+          "#4670C2",
+          "#6F94DB",
+          "#A4BFE8",
+          "#E1EBF9"
+        ]
+      },
+      "route-border-dark": {
+        "role": "neutral",
+        "displayName": "Route Banner Border (Dark)",
+        "canonical": "#233868",
+        "tonalRamp": [
+          "#0B1224",
+          "#172547",
+          "#233868",
+          "#345294",
+          "#4E70BA",
+          "#7894CC",
+          "#A9BCE3",
+          "#E2EBF8"
+        ]
+      },
+      "route-muted": {
+        "role": "neutral",
+        "displayName": "Route Banner Muted",
+        "canonical": "#BFD2EE",
+        "tonalRamp": [
+          "#162438",
+          "#294061",
+          "#415F8C",
+          "#5E80B3",
+          "#81A0CF",
+          "#A4BCE0",
+          "#C8D8F0",
+          "#ECF2FA"
+        ]
+      },
+      "signal-done-ink": {
+        "role": "secondary",
+        "displayName": "Done Emerald (Light)",
+        "canonical": "#15803D",
+        "tonalRamp": [
+          "#092E17",
+          "#0F4D26",
+          "#15803D",
+          "#16A34A",
+          "#22C55E",
+          "#4ADE80",
+          "#86EFAC",
+          "#ECFDF3"
+        ]
+      },
+      "signal-done-ink-dark": {
+        "role": "secondary",
+        "displayName": "Done Emerald (Dark)",
+        "canonical": "#4ADE80",
+        "tonalRamp": [
+          "#0A3319",
+          "#125C2D",
+          "#1B8A44",
+          "#22C55E",
+          "#4ADE80",
+          "#73E89E",
+          "#A7F3C3",
+          "#E5FCEF"
+        ]
+      },
+      "signal-done-bg": {
+        "role": "secondary",
+        "displayName": "Done Emerald Wash (Light)",
+        "canonical": "#ECFDF3",
+        "tonalRamp": [
+          "#0D2B1B",
+          "#164A2E",
+          "#237347",
+          "#369C64",
+          "#5BBF88",
+          "#8AD6AC",
+          "#BDEBD1",
+          "#ECFDF3"
+        ]
+      },
+      "signal-done-bg-dark": {
+        "role": "secondary",
+        "displayName": "Done Emerald Wash (Dark)",
+        "canonical": "rgba(22, 163, 74, 0.16)",
+        "tonalRamp": [
+          "#0A2916",
+          "#104525",
+          "#16A34A",
+          "#22C55E",
+          "#4ADE80",
+          "#86EFAC",
+          "#BBF7D0",
+          "#ECFDF3"
+        ]
+      },
+      "signal-done-border": {
+        "role": "secondary",
+        "displayName": "Done Emerald Border (Light)",
+        "canonical": "#BBF7D0",
+        "tonalRamp": [
+          "#0D2E1A",
+          "#17522F",
+          "#257D48",
+          "#3AA665",
+          "#5EC989",
+          "#8BE0AD",
+          "#BBF7D0",
+          "#E8FDF0"
+        ]
+      },
+      "signal-done-border-dark": {
+        "role": "secondary",
+        "displayName": "Done Emerald Border (Dark)",
+        "canonical": "rgba(74, 222, 128, 0.35)",
+        "tonalRamp": [
+          "#0A2E17",
+          "#114F28",
+          "#187D3F",
+          "#22C55E",
+          "#4ADE80",
+          "#86EFAC",
+          "#BBF7D0",
+          "#ECFDF3"
+        ]
+      },
+      "signal-active-ink": {
+        "role": "tertiary",
+        "displayName": "Active Amber Ink (Light)",
+        "canonical": "#9A3412",
+        "tonalRamp": [
+          "#381205",
+          "#66220B",
+          "#9A3412",
+          "#C2410C",
+          "#EA580C",
+          "#F97316",
+          "#FDBA74",
+          "#FFF7ED"
+        ]
+      },
+      "signal-active-ink-dark": {
+        "role": "tertiary",
+        "displayName": "Active Amber Ink (Dark)",
+        "canonical": "#FCD34D",
+        "tonalRamp": [
+          "#3B2605",
+          "#6E470A",
+          "#A86C0E",
+          "#D97706",
+          "#F59E0B",
+          "#FBBF24",
+          "#FCD34D",
+          "#FFFBEB"
+        ]
+      },
+      "signal-active-dot": {
+        "role": "tertiary",
+        "displayName": "Active Amber Dot (Light)",
+        "canonical": "#D97706",
+        "tonalRamp": [
+          "#3D2102",
+          "#703E04",
+          "#A65A05",
+          "#D97706",
+          "#F59E0B",
+          "#FBBF24",
+          "#FDE68A",
+          "#FFFBEB"
+        ]
+      },
+      "signal-active-dot-dark": {
+        "role": "tertiary",
+        "displayName": "Active Amber Dot (Dark)",
+        "canonical": "#F59E0B",
+        "tonalRamp": [
+          "#3D2602",
+          "#734704",
+          "#B06D06",
+          "#D97706",
+          "#F59E0B",
+          "#FBBF24",
+          "#FDE68A",
+          "#FFFBEB"
+        ]
+      },
+      "signal-active-bg": {
+        "role": "tertiary",
+        "displayName": "Active Amber Wash (Light)",
+        "canonical": "#FFFBEB",
+        "tonalRamp": [
+          "#3B2B08",
+          "#694D0E",
+          "#9C7516",
+          "#CFA127",
+          "#EBC74B",
+          "#F5DE7C",
+          "#FBF0B3",
+          "#FFFBEB"
+        ]
+      },
+      "signal-active-bg-dark": {
+        "role": "tertiary",
+        "displayName": "Active Amber Wash (Dark)",
+        "canonical": "rgba(245, 158, 11, 0.16)",
+        "tonalRamp": [
+          "#3D2602",
+          "#734704",
+          "#B06D06",
+          "#D97706",
+          "#F59E0B",
+          "#FBBF24",
+          "#FDE68A",
+          "#FFFBEB"
+        ]
+      },
+      "signal-active-border": {
+        "role": "tertiary",
+        "displayName": "Active Amber Border (Light)",
+        "canonical": "#FCD34D",
+        "tonalRamp": [
+          "#3B2804",
+          "#6B4908",
+          "#A3710E",
+          "#D69B1A",
+          "#F2BE30",
+          "#FCD34D",
+          "#FDE68A",
+          "#FFFBEB"
+        ]
+      },
+      "signal-active-border-dark": {
+        "role": "tertiary",
+        "displayName": "Active Amber Border (Dark)",
+        "canonical": "rgba(251, 191, 36, 0.35)",
+        "tonalRamp": [
+          "#3B2804",
+          "#6B4908",
+          "#A3710E",
+          "#D69B1A",
+          "#FBBF24",
+          "#FCD34D",
+          "#FDE68A",
+          "#FFFBEB"
+        ]
+      },
+      "signal-upcoming-ink": {
+        "role": "primary",
+        "displayName": "Upcoming Cobalt Ink (Light)",
+        "canonical": "#1D4ED8",
+        "tonalRamp": [
+          "#0A1C4D",
+          "#123187",
+          "#1D4ED8",
+          "#2563EB",
+          "#3B82F6",
+          "#60A5FA",
+          "#93C5FD",
+          "#EFF6FF"
+        ]
+      },
+      "signal-upcoming-ink-dark": {
+        "role": "primary",
+        "displayName": "Upcoming Cobalt Ink (Dark)",
+        "canonical": "#93C5FD",
+        "tonalRamp": [
+          "#0F2647",
+          "#1C4580",
+          "#2A66BD",
+          "#3B82F6",
+          "#60A5FA",
+          "#93C5FD",
+          "#BFDBFE",
+          "#EFF6FF"
+        ]
+      },
+      "signal-upcoming-dot": {
+        "role": "primary",
+        "displayName": "Upcoming Cobalt Dot (Light)",
+        "canonical": "#2563EB",
+        "tonalRamp": [
+          "#0B1E4A",
+          "#13327A",
+          "#1D4ED8",
+          "#2563EB",
+          "#3B82F6",
+          "#60A5FA",
+          "#93C5FD",
+          "#DBEAFE"
+        ]
+      },
+      "signal-upcoming-dot-dark": {
+        "role": "primary",
+        "displayName": "Upcoming Cobalt Dot (Dark)",
+        "canonical": "#3B82F6",
+        "tonalRamp": [
+          "#0D2254",
+          "#16398C",
+          "#2155C7",
+          "#3B82F6",
+          "#60A5FA",
+          "#85BCFC",
+          "#B2D6FD",
+          "#E0EFFD"
+        ]
+      },
+      "signal-upcoming-bg": {
+        "role": "primary",
+        "displayName": "Upcoming Cobalt Wash (Light)",
+        "canonical": "#EFF6FF",
+        "tonalRamp": [
+          "#112640",
+          "#1E426E",
+          "#2E62A1",
+          "#4483CC",
+          "#6BA3E0",
+          "#9BC2ED",
+          "#C8DEF7",
+          "#EFF6FF"
+        ]
+      },
+      "signal-upcoming-bg-dark": {
+        "role": "primary",
+        "displayName": "Upcoming Cobalt Wash (Dark)",
+        "canonical": "rgba(59, 130, 246, 0.16)",
+        "tonalRamp": [
+          "#0D2254",
+          "#16398C",
+          "#2155C7",
+          "#3B82F6",
+          "#60A5FA",
+          "#93C5FD",
+          "#BFDBFE",
+          "#EFF6FF"
+        ]
+      },
+      "signal-upcoming-border": {
+        "role": "primary",
+        "displayName": "Upcoming Cobalt Border (Light)",
+        "canonical": "#BFDBFE",
+        "tonalRamp": [
+          "#112847",
+          "#1F487D",
+          "#306CB8",
+          "#4B8FE0",
+          "#73B0F0",
+          "#9CC8F7",
+          "#BFDBFE",
+          "#E8F2FE"
+        ]
+      },
+      "signal-upcoming-border-dark": {
+        "role": "primary",
+        "displayName": "Upcoming Cobalt Border (Dark)",
+        "canonical": "rgba(147, 197, 253, 0.32)",
+        "tonalRamp": [
+          "#0F2647",
+          "#1C4580",
+          "#2A66BD",
+          "#3B82F6",
+          "#60A5FA",
+          "#93C5FD",
+          "#BFDBFE",
+          "#EFF6FF"
+        ]
+      },
+      "signal-target-ink": {
+        "role": "tertiary",
+        "displayName": "Target Scarlet Ink (Light)",
+        "canonical": "#B91C1C",
+        "tonalRamp": [
+          "#400909",
+          "#751111",
+          "#B91C1C",
+          "#DC2626",
+          "#EF4444",
+          "#F87171",
+          "#FCA5A5",
+          "#FEF2F2"
+        ]
+      },
+      "signal-target-ink-dark": {
+        "role": "tertiary",
+        "displayName": "Target Scarlet Ink (Dark)",
+        "canonical": "#FCA5A5",
+        "tonalRamp": [
+          "#401111",
+          "#731E1E",
+          "#AD2E2E",
+          "#DC2626",
+          "#EF4444",
+          "#F87171",
+          "#FCA5A5",
+          "#FEF2F2"
+        ]
+      },
+      "signal-target-dot": {
+        "role": "tertiary",
+        "displayName": "Target Scarlet Dot (Light)",
+        "canonical": "#DC2626",
+        "tonalRamp": [
+          "#420B0B",
+          "#7A1414",
+          "#B91C1C",
+          "#DC2626",
+          "#EF4444",
+          "#F87171",
+          "#FCA5A5",
+          "#FEE2E2"
+        ]
+      },
+      "signal-target-dot-dark": {
+        "role": "tertiary",
+        "displayName": "Target Scarlet Dot (Dark)",
+        "canonical": "#EF4444",
+        "tonalRamp": [
+          "#450D0D",
+          "#801818",
+          "#C22525",
+          "#DC2626",
+          "#EF4444",
+          "#F87171",
+          "#FCA5A5",
+          "#FEF2F2"
+        ]
+      },
+      "signal-target-bg": {
+        "role": "tertiary",
+        "displayName": "Target Scarlet Wash (Light)",
+        "canonical": "#FEF2F2",
+        "tonalRamp": [
+          "#3D1414",
+          "#6B2424",
+          "#9E3939",
+          "#CC5A5A",
+          "#E38686",
+          "#F0AEAE",
+          "#F8D1D1",
+          "#FEF2F2"
+        ]
+      },
+      "signal-target-bg-dark": {
+        "role": "tertiary",
+        "displayName": "Target Scarlet Wash (Dark)",
+        "canonical": "rgba(239, 68, 68, 0.16)",
+        "tonalRamp": [
+          "#450D0D",
+          "#801818",
+          "#C22525",
+          "#DC2626",
+          "#EF4444",
+          "#F87171",
+          "#FCA5A5",
+          "#FEF2F2"
+        ]
+      },
+      "signal-target-border": {
+        "role": "tertiary",
+        "displayName": "Target Scarlet Border (Light)",
+        "canonical": "#FECACA",
+        "tonalRamp": [
+          "#421212",
+          "#752222",
+          "#B03838",
+          "#DB5E5E",
+          "#EE8E8E",
+          "#F7B5B5",
+          "#FECACA",
+          "#FEEEEE"
+        ]
+      },
+      "signal-target-border-dark": {
+        "role": "tertiary",
+        "displayName": "Target Scarlet Border (Dark)",
+        "canonical": "rgba(252, 165, 165, 0.35)",
+        "tonalRamp": [
+          "#401111",
+          "#731E1E",
+          "#AD2E2E",
+          "#DC2626",
+          "#EF4444",
+          "#F87171",
+          "#FCA5A5",
+          "#FEF2F2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "AuthGate hero headline only (30px–36px)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Instant Resume and active Session Mode titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headers, top-bar course title, and section titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Living recaps, session instructions, journal notes, and forms."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status pills, day badges, tabs, buttons, and filter chips."
+      },
+      "mono-metric": {
+        "displayName": "Mono Metric",
+        "purpose": "Tabular durations, counts, BPM values, timestamps, dates, and versions."
+      },
+      "mono-clock": {
+        "displayName": "Mono Clock",
+        "purpose": "Countdown display inside the practice-timer widget."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel-low-light",
+        "value": "0 1px 2px rgba(15, 23, 42, 0.05)",
+        "purpose": "Subtle grounding on .panel cards in light mode."
+      },
+      {
+        "name": "panel-low-dark",
+        "value": "0 2px 6px rgba(0, 0, 0, 0.25)",
+        "purpose": "Subtle grounding on .panel cards in dark mode."
+      },
+      {
+        "name": "drawer-overlay-light",
+        "value": "-12px 0 36px rgba(15, 23, 42, 0.18)",
+        "purpose": "Right-sliding CoachPreviewDrawer elevation in light mode."
+      },
+      {
+        "name": "drawer-overlay-dark",
+        "value": "-12px 0 40px rgba(0, 0, 0, 0.5)",
+        "purpose": "Right-sliding CoachPreviewDrawer elevation in dark mode."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 2px var(--up-dot)",
+        "purpose": "Uniform keyboard focus outline (2px solid var(--up-dot), outline-offset 2px)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "150ms ease",
+        "purpose": "Hover/focus background and text transitions on buttons and interactive rows."
+      },
+      {
+        "name": "progress-short",
+        "value": "200ms ease",
+        "purpose": "Milestone and course completion bar width updates."
+      },
+      {
+        "name": "progress-timer",
+        "value": "300ms ease",
+        "purpose": "Practice timer elapsed bar transitions."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast primary action CTA used for Continue Session, Wrap up session, and form submissions.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Continue Session <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--primary, #102347); color: var(--primary-ink, #FFFFFF); border: none; border-radius: 8px; font-family: 'Public Sans', system-ui, sans-serif; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 16px; cursor: pointer; transition: background 150ms ease; } .ds-btn-primary:hover:not(:disabled) { background: var(--primary-hover, #1A3569); } .ds-btn-primary:focus-visible { outline: 2px solid var(--up-dot, #2563EB); outline-offset: 2px; } .ds-btn-primary:active:not(:disabled) { transform: translateY(0.5px); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Bordered neutral control for Ask Coach, Edit Plan, Cancel, and review actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Ask Coach about D3</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--surface, #FFFFFF); color: var(--ink, #0F172A); border: 1px solid var(--border-strong, #B8C4D8); border-radius: 8px; font-family: 'Public Sans', system-ui, sans-serif; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 16px; cursor: pointer; transition: background 150ms ease; } .ds-btn-secondary:hover:not(:disabled) { background: var(--surface-alt, #EEF2F8); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--up-dot, #2563EB); outline-offset: 2px; } .ds-btn-secondary:active:not(:disabled) { opacity: 0.92; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-emphasis inline link button used inside card headers (View all, Open Journal, Review).",
+      "html": "<button type=\"button\" class=\"ds-btn-ghost\">View all</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 4px; background: transparent; color: var(--ink-soft, #334155); border: none; border-radius: 8px; font-family: 'Public Sans', system-ui, sans-serif; font-size: 12px; font-weight: 600; padding: 6px 8px; cursor: pointer; transition: background 150ms ease, color 150ms ease; } .ds-btn-ghost:hover:not(:disabled) { background: var(--surface-alt, #EEF2F8); color: var(--ink, #0F172A); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--up-dot, #2563EB); outline-offset: 2px; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Standard 44px-tall text input, select, or textarea across forms, filters, and plan editing.",
+      "html": "<input class=\"ds-field\" type=\"text\" placeholder=\"Filter title, topic, or week...\" aria-label=\"Filter references\" />",
+      "css": ".ds-field { width: 100%; background: var(--surface, #FFFFFF); color: var(--ink, #0F172A); border: 1px solid var(--border-strong, #B8C4D8); border-radius: 8px; padding: 10px 12px; font-family: 'Public Sans', system-ui, sans-serif; font-size: 14px; min-height: 44px; } .ds-field::placeholder { color: var(--ink-muted, #52627A); } .ds-field:hover { border-color: var(--ink-muted, #52627A); } .ds-field:focus-visible { outline: 2px solid var(--up-dot, #2563EB); outline-offset: 2px; }"
+    },
+    {
+      "name": "Four-Ink Status Pills",
+      "kind": "chip",
+      "refersTo": "pill-active",
+      "description": "Semantic wayfinding badges communicating Done, Active, Upcoming, and Practice Target states.",
+      "html": "<div class=\"ds-pills\"><span class=\"ds-pill ds-pill-done\">Done</span><span class=\"ds-pill ds-pill-active\">Active</span><span class=\"ds-pill ds-pill-up\">Upcoming</span><span class=\"ds-pill ds-pill-target\">Open target</span></div>",
+      "css": ".ds-pills { display: flex; flex-wrap: wrap; gap: 8px; font-family: 'Public Sans', system-ui, sans-serif; } .ds-pill { display: inline-flex; align-items: center; border-radius: 9999px; padding: 2px 10px; font-size: 12px; font-weight: 600; line-height: 1.4; border: 1px solid transparent; } .ds-pill-done { background: var(--done-bg, #ECFDF3); color: var(--done, #15803D); border-color: var(--done-border, #BBF7D0); } .ds-pill-active { background: var(--active-bg, #FFFBEB); color: var(--active, #9A3412); border-color: var(--active-border, #FCD34D); } .ds-pill-up { background: var(--up-bg, #EFF6FF); color: var(--up, #1D4ED8); border-color: var(--up-border, #BFDBFE); } .ds-pill-target { background: var(--target-bg, #FEF2F2); color: var(--target, #B91C1C); border-color: var(--target-border, #FECACA); }"
+    },
+    {
+      "name": "Course Route Map",
+      "kind": "custom",
+      "refersTo": "route-banner",
+      "description": "Signature midnight-enamel horizontal transit diagram highlighting completed stops, active focus, upcoming modules, and ringed scarlet targets.",
+      "html": "<div class=\"ds-route\"><div class=\"ds-route-head\"><strong>Course Route Map: 4 Modules &amp; 4 Targets</strong><span class=\"ds-route-legend\"><span><i style=\"background:#22C55E\"></i>Done</span><span><i style=\"background:#F59E0B\"></i>Active</span><span><i style=\"background:#3B82F6\"></i>Upcoming</span><span><i style=\"background:#EF4444;border:2px solid #fff\"></i>Target</span></span></div><svg viewBox=\"0 0 600 84\" width=\"100%\" height=\"84\" role=\"img\" aria-label=\"Course route map\"><line x1=\"40\" y1=\"42\" x2=\"220\" y2=\"42\" stroke=\"#22C55E\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"220\" y1=\"42\" x2=\"560\" y2=\"42\" stroke=\"#3B82F6\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-opacity=\"0.55\"/><line x1=\"220\" y1=\"42\" x2=\"290\" y2=\"42\" stroke=\"#F59E0B\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"48\" cy=\"42\" r=\"8\" fill=\"#22C55E\" stroke=\"#fff\" stroke-width=\"2.5\"/><text x=\"48\" y=\"20\" fill=\"#86EFAC\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">W1·D1</text><circle cx=\"134\" cy=\"42\" r=\"8\" fill=\"#22C55E\" stroke=\"#fff\" stroke-width=\"2.5\"/><text x=\"134\" y=\"20\" fill=\"#86EFAC\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">W1·D2</text><circle cx=\"220\" cy=\"42\" r=\"11\" fill=\"#F59E0B\" stroke=\"#fff\" stroke-width=\"3\"/><text x=\"220\" y=\"18\" fill=\"#FDE68A\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">NOW: W1·D3</text><circle cx=\"330\" cy=\"42\" r=\"9\" fill=\"#102347\" stroke=\"#EF4444\" stroke-width=\"3\"/><text x=\"330\" y=\"74\" fill=\"#FCA5A5\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">60s FX Jam</text><circle cx=\"445\" cy=\"42\" r=\"8\" fill=\"#102347\" stroke=\"#93C5FD\" stroke-width=\"2.5\"/><text x=\"445\" y=\"20\" fill=\"#BFDBFE\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">W2 · Sampling</text><circle cx=\"552\" cy=\"42\" r=\"8\" fill=\"#102347\" stroke=\"#93C5FD\" stroke-width=\"2.5\"/><text x=\"552\" y=\"20\" fill=\"#BFDBFE\" font-size=\"12\" font-weight=\"600\" text-anchor=\"middle\">W3 · Full Track</text></svg></div>",
+      "css": ".ds-route { background: var(--route-bg, #102347); color: var(--route-ink, #F8FAFC); border: 1px solid var(--route-border, #1E3A73); border-radius: 12px; padding: 16px 24px; font-family: 'Public Sans', system-ui, sans-serif; } .ds-route-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 13.5px; } .ds-route-legend { display: flex; gap: 14px; font-size: 12px; color: var(--route-muted, #BFD2EE); } .ds-route-legend span { display: inline-flex; align-items: center; gap: 6px; } .ds-route-legend i { width: 10px; height: 10px; border-radius: 9999px; display: inline-block; }"
+    },
+    {
+      "name": "Instant Resume Panel",
+      "kind": "card",
+      "refersTo": "panel-card",
+      "description": "Primary orientation card with single-beacon amber border highlighting the next recommended session.",
+      "html": "<div class=\"ds-resume\"><div class=\"ds-resume-meta\"><span class=\"ds-pill-active\">Up next</span><span class=\"ds-mono\">35m</span></div><h3 class=\"ds-resume-title\">Week 1 · Day 3: Your First Drum &amp; Bass Loop (172 BPM)</h3><p class=\"ds-resume-desc\">Build a clean two-step DnB groove with kick, snare, and ghost hits.</p><p class=\"ds-resume-last\">Last done: W1·D2 · Your First Techno Loop (132 BPM)</p></div>",
+      "css": ".ds-resume { background: var(--surface, #FFFFFF); color: var(--ink, #0F172A); border: 1px solid var(--active-border, #FCD34D); border-radius: 12px; box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.05)); padding: 20px; font-family: 'Public Sans', system-ui, sans-serif; } .ds-resume-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .ds-pill-active { background: var(--active-bg, #FFFBEB); color: var(--active, #9A3412); border: 1px solid var(--active-border, #FCD34D); border-radius: 9999px; padding: 2px 10px; font-size: 12px; font-weight: 600; } .ds-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ink-muted, #52627A); } .ds-resume-title { font-size: 20px; font-weight: 700; line-height: 1.35; margin: 0 0 6px; } .ds-resume-desc { font-size: 13.5px; line-height: 1.6; color: var(--ink-soft, #334155); margin: 0; } .ds-resume-last { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: var(--ink-muted, #52627A); margin: 10px 0 0; }"
+    },
+    {
+      "name": "Desktop Enamel Rail Nav Item",
+      "kind": "nav",
+      "refersTo": "nav-rail-item-active",
+      "description": "Navigation button inside the 236px Midnight-Enamel left rail with inline icon and right-aligned tabular count.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Course Line\"><button type=\"button\" class=\"ds-rail-item is-active\"><span class=\"ds-rail-label\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"6\" cy=\"19\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/></svg>Route &amp; Plan</span><span class=\"ds-rail-count\">W1</span></button></nav>",
+      "css": ".ds-rail { width: 236px; background: var(--rail-bg, #102347); padding: 14px; border-radius: 10px; font-family: 'Public Sans', system-ui, sans-serif; } .ds-rail-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 10px 12px; border: none; border-radius: 8px; background: transparent; color: var(--rail-ink, #F8FAFC); font-size: 14px; font-weight: 500; cursor: pointer; transition: background 150ms ease; } .ds-rail-item.is-active { background: var(--rail-active, #1E3E7B); font-weight: 600; } .ds-rail-item:hover { background: var(--rail-surface, #173162); } .ds-rail-item:focus-visible { outline: 2px solid var(--up-dot, #2563EB); outline-offset: 2px; } .ds-rail-label { display: inline-flex; align-items: center; gap: 10px; } .ds-rail-count { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 11px; color: var(--rail-muted, #B6CAE8); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Enamel Route Map",
+    "overview": "Stride borrows its discipline from public transit cartography and enameled station signage: calm, high-contrast, built to re-orient a returning learner in seconds. Deep midnight-blue enamel frames navigation and the horizontal Course Route Map, while porcelain reading planes in light mode—and stepped midnight-navy planes in dark mode—hold session recaps, checklists, references, journal notes, and practice widgets with zero decorative clutter.\n\nEvery surface earns its signal color. Instead of XP bars, streaks, badges, or confetti, progress is communicated strictly through four wayfinding inks—emerald for completed stops, amber for the single active stop, cobalt for upcoming work, and ringed scarlet for real-world practice targets—paired with humanist sans prose (`Public Sans`) and tabular monospace metrics (`JetBrains Mono`) for durations, versions, dates, and BPM clocks.\n\nThe system maintains full light and dark mode parity (`data-theme=\"light\"` and `data-theme=\"dark\"` with native `color-scheme` declarations) because learners practice in both bright daytime rooms and dim evening studios on iPad, phone, and desktop. Controls remain calm and tactile: crisp 1px borders, gentle 8px–12px rounding, subtle surface shifts, and generous touch targets (`>=44px` on mobile and tablet interactive controls).",
+    "keyCharacteristics": [
+      "Midnight-enamel structural framing (`#102347` light, `#080E1E` dark) paired with quiet porcelain (`#F4F6FA`) or deep midnight (`#0B1224`) reading grounds.",
+      "Strict four-ink signal grammar (emerald, amber, cobalt, scarlet) reserved solely for progress, current focus, links/upcoming items, and practice targets.",
+      "Humanist sans-serif readability (`Public Sans`) anchored by tabular monospace (`JetBrains Mono`) for session lengths, counts, BPM, timestamps, and plan versions.",
+      "Zero gamification: progress lives in completed stops, checklists, proof artifacts, and journal reflections.",
+      "First-class light and dark parity driven by semantic CSS custom properties on `:root` and `[data-theme=\"dark\"]`, including browser `color-scheme`."
+    ],
+    "rules": [
+      {
+        "name": "The Four-Ink Signal Rule",
+        "body": "Reserve emerald, amber, cobalt, and scarlet strictly for wayfinding state (Done, Active, Upcoming, Target) and semantically mapped tags. Never deploy them as arbitrary decorative accents or gamified reward colors.",
+        "section": "colors"
+      },
+      {
+        "name": "The Theme-Aware Pair Rule",
+        "body": "Every surface, text, border, and signal pill uses paired `:root` light and `[data-theme=\"dark\"]` CSS custom properties with matching `color-scheme` values so dark mode maintains crisp legibility without blinding flat white fills or invisible dividers.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single-Beacon Focus Rule",
+        "body": "Within any view, only the current active session receives the amber accent border (`--active-border`) and highlighted row background (`--active-bg`), preventing visual competition between stops.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Metric Rule",
+        "body": "Apply `.mono` (`JetBrains Mono` with `tabular-nums`) to every changing count, duration, timestamp, BPM value, date, and plan version so rows and timers stay rhythmically steady.",
+        "section": "typography"
+      },
+      {
+        "name": "The Calm Scale Rule",
+        "body": "Keep workspace headings compact (`16px–24px`, bold `700`) and reserve display scale (`30px–36px`) exclusively for the unauthenticated entry view. Inside cards, rely on weight and contrast rather than oversized headlines.",
+        "section": "typography"
+      },
+      {
+        "name": "The Touch-Ready Target Rule",
+        "body": "Interactive controls on mobile and tablet maintain a minimum `44px` hit height (and `44×44px` for square icon actions); desktop (`lg:`) optionally tightens compact secondary controls and sequencer pads to `36px–40px`.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-First Layering Rule",
+        "body": "Establish hierarchy with surface tone shifts and full 4-sided 1px borders rather than decorative shadows or heavy elevation stacks. Reserve directional shadows exclusively for overlays (drawers and toasts).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use semantic CSS custom properties (`--bg`, `--surface`, `--ink`, `--border`, `--done`, `--active`, `--up`, `--target`) so every new view inherits full light and dark mode parity automatically.",
+      "Do pair `Public Sans` prose with `.mono` (`JetBrains Mono`, `tabular-nums`) for counts, BPM, durations, dates, versions, and step indices.",
+      "Do restrict signal inks (emerald, amber, cobalt, scarlet) to their fixed meanings: completed, active/current, upcoming/link, and practice target/error.",
+      "Do maintain at least `44px` touch target heights on mobile and tablet interactive controls, buttons, inputs, tabs, and sequencer steps.",
+      "Do keep cards flat and calm with `1px` full borders, `12px` radius, and `--shadow-sm`, reserving directional shadows for drawers and transient toasts.",
+      "Do preserve completed-item visual stability with muted checked styles and green `Done` / `Shipped` badges—never gamified counters or celebratory graphics."
+    ],
+    "donts": [
+      "Don't add XP points, streaks, badges, leaderboards, or confetti anywhere in the UI or copy.",
+      "Don't put decorative one-sided thick borders (`border-l-4`) on rounded cards; use full `1px` borders or subtle background tints (`--active-bg`) instead.",
+      "Don't invent card eyebrows or uppercase micro-kickers above card titles; lead cards directly with their title or a single semantic status pill (`Up next`, `Done`, `Open target`).",
+      "Don't use raw Tailwind utility grays or unmapped light-only hex values for surfaces and text, which break dark mode contrast.",
+      "Don't stack multiple competing amber focus banners or active borders within the same view—highlight only the single next recommended stop."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "a8e83379b3b6575f7f36ff4499f8b69705777194475ff1d272b364aa61d8847d"
+  }
+}

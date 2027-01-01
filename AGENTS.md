@@ -4,33 +4,43 @@
 
 **Stride** is a hosted, responsive (mobile, iPad PWA, desktop) adaptive AI learning dashboard that turns natural-language learning plans (Google Docs, Markdown guides, or prompts) into living dashboards with Instant Resume, Living Recaps, Focused Session Mode, References & Completed History, a Proof Shelf ("Things I Made"), a Learning Journal, manual plan editing, pluggable domain widgets, and a modular Gemini + Skills + MCP backend runtime.
 
-Read [PRODUCT.md](PRODUCT.md) for product truth and [docs/specs/2027-01-01-stride-design.md](docs/specs/2027-01-01-stride-design.md) for the approved architecture specification.
+Read [PRODUCT.md](PRODUCT.md) for product truth, [DESIGN.md](DESIGN.md) for the shipped design system, and [docs/specs/2027-01-01-stride-design.md](docs/specs/2027-01-01-stride-design.md) for the approved architecture specification.
 
 ## Monorepo Layout
 
 ```text
 Stride/
+├── apps/
+│   ├── api/                      # @stride/api — Fastify 4 + Drizzle libSQL API
+│   │   ├── src/
+│   │   │   ├── db/               # schema.js (10 tables), client.js (createDb, initDb)
+│   │   │   ├── auth/             # password.js (scrypt), service.js (invites, sessions, owner seed)
+│   │   │   ├── services/         # quota.js, courses.js, journal.js
+│   │   │   ├── routes/           # auth.js, courses.js, journal.js
+│   │   │   ├── cli/seed-owner.js # Owner account bootstrap CLI
+│   │   │   ├── app.js            # buildApp() Fastify factory
+│   │   │   └── server.js         # HTTP entrypoint
+│   │   └── test/                 # node:test + Fastify inject() integration tests
+│   └── web/                      # @stride/web — React 18 + Vite 5 + Tailwind 3 PWA
+│       ├── public/               # manifest.webmanifest, icon.svg, sw.js
+│       ├── src/
+│       │   ├── styles/theme.css  # Enamel Route Map light & dark tokens
+│       │   ├── lib/              # api.js, theme.js, route-helpers.js
+│       │   ├── widgets/          # Drop-in widgetRegistry.js, WidgetRenderer.jsx, built-in widgets
+│       │   ├── components/       # AuthGate, InvitePanel, AppShell, CourseRouteMap, CourseLibrary,
+│       │   │                     # CourseHome, SessionMode, ReferencesHistory, JournalProofView,
+│       │   │                     # CoachPreviewDrawer
+│       │   └── App.jsx           # Root app shell & dev-only ?preview=demo fixture mode
+│       └── test/                 # Widget registry unit tests
 ├── packages/
 │   ├── schema/                   # @stride/schema — Zod entities, patch invariant engine, Koala fixture
-│   │   ├── src/
-│   │   │   ├── entities.js       # Canonical Zod schemas & validateCourse()
-│   │   │   ├── patch.js          # Non-destructive patch contract & applyPlanPatch()
-│   │   │   ├── fixtures.js       # loadKoalaSamplerFixture()
-│   │   │   └── index.js          # Public package exports
-│   │   ├── fixtures/             # Real Koala Sampler source MD + validated JSON seed
-│   │   └── test/                 # node:test unit & invariant tests
-│   └── runtime/                  # @stride/runtime — Modular plugin runtime (Milestone 1: SKILL.md loader)
-│       ├── src/
-│       │   ├── skill-loader.js   # parseSkillMarkdown(), discoverSkills()
-│       │   └── index.js
-│       ├── skills/
-│       │   └── stride-learning-plan/SKILL.md
-│       └── test/
-├── apps/                         # Planned in Milestone 2 (apps/web React+Vite PWA, apps/api Fastify)
+│   └── runtime/                  # @stride/runtime — SKILL.md loader & stride-learning-plan skill
 ├── docs/
 │   ├── specs/                    # Approved design specifications ONLY
 │   ├── architecture/             # Technical contracts & plugin specs
 │   └── testing/                  # Manual test plans (<feature>-manual-test.md)
+├── scripts/dev.js                # Concurrent dev launcher for @stride/api + @stride/web
+├── DESIGN.md                     # Shipped Enamel Route Map design system
 ├── PRODUCT.md                    # Impeccable product truth
 ├── .impeccable/surfaces/apps-web.md  # Locked visual direction ("Enamel Route Map")
 ├── AGENTS.md                     # This file (updated on every feature)
@@ -40,9 +50,10 @@ Stride/
 
 ## Key Commands
 
-- `npm test` — Runs `node --test` across all workspaces (`@stride/schema`, `@stride/runtime`).
-- `npm test --workspace=@stride/schema` — Schema, patch engine, and *Koala Sampler* fixture tests.
-- `npm test --workspace=@stride/runtime` — Skill loader and `stride-learning-plan` tests.
+- `npm test` — Runs `node --test` across all workspaces (`@stride/api`, `@stride/web`, `@stride/runtime`, `@stride/schema`).
+- `npm run build` — Builds `apps/web` production bundle into `apps/web/dist`.
+- `npm run seed:owner` — Bootstraps the owner account using `OWNER_EMAIL` / `OWNER_PASSWORD` from `.env`.
+- `npm run dev` — Launches `@stride/api` (`:3001`) and `@stride/web` (`:5173`, proxying `/api`).
 - Node version: `20` (`.nvmrc`; compatible with `>=18.15.0`). Plain JavaScript ESM (`"type": "module"`), zero TypeScript build step.
 
 ## Implemented Features & Doc Links
@@ -55,17 +66,22 @@ Stride/
   - Skill: [packages/runtime/skills/stride-learning-plan/SKILL.md](packages/runtime/skills/stride-learning-plan/SKILL.md)
   - Loader exports: `parseSkillMarkdown`, `discoverSkills`.
   - Use `stride-learning-plan` whenever generating or converting natural-language learning plans for Stride.
-- **UI Design Authority (Pre-Code Mocks Approved):**
-  - Product truth: [PRODUCT.md](PRODUCT.md)
-  - Surface brief & direction contract: [.impeccable/surfaces/apps-web.md](.impeccable/surfaces/apps-web.md)
+- **Core API (`@stride/api`) — Milestone 2:**
+  - Docs: [docs/architecture/api-and-widgets.md](docs/architecture/api-and-widgets.md)
+  - Single SQLite/libSQL dialect (`drizzle-orm/libsql`), 10 tables, `scrypt` + SHA-256 cookie sessions, invite-only registration (`403` on invalid/expired/exhausted codes), strict tenant isolation (`404`), free-tier course cap (`402`), optimistic locking on `PUT /api/courses/:id/plan` (`409` + `plan_revisions`), session wrap-up, proof artifacts, Markdown/JSON export, and Journal CRUD.
+- **Responsive PWA & Domain Widget Registry (`@stride/web`) — Milestone 2:**
+  - Design System: [DESIGN.md](DESIGN.md) · Surface Brief: [.impeccable/surfaces/apps-web.md](.impeccable/surfaces/apps-web.md)
+  - Manual test plan: [docs/testing/milestone-2-manual-test.md](docs/testing/milestone-2-manual-test.md)
   - Visual world: **Enamel Route Map** (`wayfinding-cartography-signage-midnight-transit-diagram`), light & dark mode parity, responsive across mobile (`<640px`), tablet (`640px–1023px`), and desktop (`>=1024px`).
+  - Widgets (`apps/web/src/widgets/`): Vite `import.meta.glob` auto-discovery, `WidgetRenderer` unknown/invalid-props fallback cards, built-in `step-sequencer` (Web Audio API synth), `reference-card`, and `practice-timer`.
+  - Dev-only visual capture mode: `/?preview=demo` (guarded by `import.meta.env.DEV`) loads the *Koala Sampler* fixture in memory without authentication.
 
 ## Strict Repository Rules
 
 1. **No implementation plans in the repo:** Only specs (`docs/specs/`), architecture docs (`docs/architecture/`), and manual test plans (`docs/testing/`) are committed to git. Never commit step-by-step execution/implementation plans.
 2. **Never violate completed-item immutability:** Completed sessions, drills, milestones, practice targets, artifacts, and journal entries must never be deleted, overwritten, or un-completed by agent patches. Always route mutations through `applyPlanPatch()`.
 3. **Zero gamification:** No XP points, streaks, badges, or confetti in UI copy, schemas, or generated learning plans.
-4. **Plugin modularity:** Add skills as self-contained `<name>/SKILL.md` folders under `packages/runtime/skills/`. Future agents (`agents/`), MCPs (`mcps/`), and widgets (`apps/web/src/widgets/`) follow the same declarative drop-in pattern.
+4. **Plugin modularity:** Add skills as self-contained `<name>/SKILL.md` folders under `packages/runtime/skills/`, and domain widgets as `<name>/index.jsx` folders under `apps/web/src/widgets/`. Future agents (`agents/`) and MCPs (`mcps/`) follow the same declarative drop-in pattern.
 5. **Per-Feature Definition of Done:** Every developed feature must:
    - Update `README.md` (feature summary, usage, or env vars).
    - Update `AGENTS.md` (feature summary and pointers to files/docs).
