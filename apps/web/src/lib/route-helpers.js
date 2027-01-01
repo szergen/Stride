@@ -30,7 +30,42 @@ export function findSessionById(course, sessionId) {
   return flattenSessions(course).find((e) => e.session.id === sessionId) || null;
 }
 
+export function safeExternalUrl(url) {
+  if (typeof url !== 'string' || !url.trim()) return null;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export function deriveCourseStats(course) {
+  if (!course) {
+    return {
+      totalModules: 0,
+      totalSessions: 0,
+      completedSessions: 0,
+      progressPct: 0,
+      totalTargets: 0,
+      shippedTargets: 0
+    };
+  }
+
+  // Handle API summary objects from GET /api/courses (no modules array)
+  if (!Array.isArray(course.modules)) {
+    const totalSessions = Number(course.totalSessions ?? 0);
+    const completedSessions = Number(course.completedSessions ?? 0);
+    return {
+      totalModules: Number(course.totalModules ?? 0),
+      totalSessions,
+      completedSessions,
+      progressPct: totalSessions === 0 ? 0 : Math.round((completedSessions / totalSessions) * 100),
+      totalTargets: Number(course.totalTargets ?? 0),
+      shippedTargets: Number(course.completedTargets ?? 0)
+    };
+  }
+
   const flat = flattenSessions(course);
   const activeSessions = flat.filter((e) => e.session.status !== 'archived');
   const completedSessions = activeSessions.filter((e) => e.session.status === 'completed').length;
@@ -38,18 +73,38 @@ export function deriveCourseStats(course) {
   const progressPct = totalSessions === 0 ? 0 : Math.round((completedSessions / totalSessions) * 100);
 
   const targets = [
-    ...(course?.overarchingTargets || []),
-    ...(course?.modules || []).flatMap((m) => m.practiceTargets || [])
+    ...(course.overarchingTargets || []),
+    ...course.modules.flatMap((m) => m.practiceTargets || [])
   ];
   const shippedTargets = targets.filter((t) => t.completed).length;
 
   return {
-    totalModules: course?.modules?.length || 0,
+    totalModules: course.modules.length,
     totalSessions,
     completedSessions,
     progressPct,
     totalTargets: targets.length,
     shippedTargets
+  };
+}
+
+export function summarizeCourseClient(course) {
+  const stats = deriveCourseStats(course);
+  return {
+    id: course.id,
+    title: course.title,
+    domain: course.domain,
+    description: course.description,
+    status: course.status,
+    version: course.version,
+    sourceType: course.sourceType,
+    totalModules: stats.totalModules,
+    totalSessions: stats.totalSessions,
+    completedSessions: stats.completedSessions,
+    totalTargets: stats.totalTargets,
+    completedTargets: stats.shippedTargets,
+    createdAt: course.createdAt,
+    updatedAt: course.updatedAt
   };
 }
 

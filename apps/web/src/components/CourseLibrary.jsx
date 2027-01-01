@@ -29,12 +29,17 @@ export function CourseLibrary({
   const [importPreview, setImportPreview] = useState(null);
   const [importError, setImportError] = useState('');
 
+  const unwrapCourseJson = (parsed) =>
+    parsed && typeof parsed === 'object' && parsed.course && typeof parsed.course === 'object'
+      ? parsed.course
+      : parsed;
+
   const handleValidateJson = () => {
     setImportError('');
     setImportPreview(null);
     try {
       const parsed = JSON.parse(jsonText);
-      const valid = validateCourse(parsed);
+      const valid = validateCourse(unwrapCourseJson(parsed));
       setImportPreview(valid);
     } catch (err) {
       setImportError(err?.errors?.[0]?.message || err.message || 'Invalid Stride course JSON.');
@@ -44,23 +49,27 @@ export function CourseLibrary({
   const handleCreateSubmit = async (e) => {
     e.preventDefault();
     if (!title.trim()) return;
-    await onCreateCourse({
+    const ok = await onCreateCourse({
       title: title.trim(),
       domain: domain.trim() || 'general',
       description: description.trim(),
       firstModuleTitle: firstWeek.trim() || 'Week 1: Getting Started'
     });
-    setTitle('');
-    setDescription('');
-    setShowCreate(false);
+    if (ok !== false) {
+      setTitle('');
+      setDescription('');
+      setShowCreate(false);
+    }
   };
 
   const handleConfirmImport = async () => {
     if (!importPreview) return;
-    await onImportJson(importPreview);
-    setJsonText('');
-    setImportPreview(null);
-    setShowImport(false);
+    const ok = await onImportJson(importPreview);
+    if (ok !== false) {
+      setJsonText('');
+      setImportPreview(null);
+      setShowImport(false);
+    }
   };
 
   const handleFilePick = (e) => {
@@ -71,7 +80,7 @@ export function CourseLibrary({
       const text = String(reader.result || '');
       setJsonText(text);
       try {
-        setImportPreview(validateCourse(JSON.parse(text)));
+        setImportPreview(validateCourse(unwrapCourseJson(JSON.parse(text))));
         setImportError('');
       } catch (err) {
         setImportPreview(null);

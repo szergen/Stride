@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Play, RotateCcw, Square, Volume2 } from 'lucide-react';
 import { StepSequencerPropsSchema } from '@stride/schema';
 
@@ -84,7 +84,8 @@ function triggerPercussion(audioCtx, trackName, time) {
   noise.stop(time + 0.055);
 }
 
-function StepSequencerComponent({ title, props }) {
+function StepSequencerComponent({ title, props, widgetId }) {
+  const bpmInputId = useId();
   const [tracks, setTracks] = useState(() => cloneTracks(props.tracks));
   const [bpm, setBpm] = useState(props.bpm);
   const [playing, setPlaying] = useState(false);
@@ -93,18 +94,27 @@ function StepSequencerComponent({ title, props }) {
   const tracksRef = useRef(tracks);
   const audioCtxRef = useRef(null);
   const stepRef = useRef(0);
+  const propsKey = JSON.stringify({
+    widgetId,
+    bpm: props.bpm,
+    presetLabel: props.presetLabel,
+    tracks: props.tracks
+  });
+  const lastPropsKeyRef = useRef(propsKey);
 
   useEffect(() => {
     tracksRef.current = tracks;
   }, [tracks]);
 
   useEffect(() => {
+    if (lastPropsKeyRef.current === propsKey) return;
+    lastPropsKeyRef.current = propsKey;
     setTracks(cloneTracks(props.tracks));
     setBpm(props.bpm);
     setPlaying(false);
     setCurrentStep(-1);
     stepRef.current = 0;
-  }, [props.bpm, props.presetLabel, props.tracks]);
+  }, [propsKey, props.bpm, props.tracks]);
 
   useEffect(() => {
     if (!playing) return undefined;
@@ -216,11 +226,11 @@ function StepSequencerComponent({ title, props }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="sr-only" htmlFor={`bpm-${title}`}>
+          <label className="sr-only" htmlFor={bpmInputId}>
             Tempo in BPM
           </label>
           <input
-            id={`bpm-${title}`}
+            id={bpmInputId}
             type="number"
             min={40}
             max={300}

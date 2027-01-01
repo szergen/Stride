@@ -1,9 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { hashPassword, verifyPassword } from '../src/auth/password.js';
 import { buildApp } from '../src/app.js';
 import { seedOwner } from '../src/auth/service.js';
 import { users } from '../src/db/schema.js';
+
+function createTempDb() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stride-auth-test-'));
+  return {
+    databaseUrl: `file:${path.join(dir, 'test.db')}`,
+    cleanup: () => fs.rmSync(dir, { recursive: true, force: true })
+  };
+}
 
 function cookieHeader(res) {
   const setCookie = res.headers['set-cookie'];
@@ -22,8 +33,9 @@ test('hashPassword and verifyPassword use random salt and reject wrong password'
 });
 
 test('owner seed, login cookie, invite creation, signup, quota, and logout flow', async () => {
+  const tmpDb = createTempDb();
   const app = await buildApp({
-    databaseUrl: 'file::memory:',
+    databaseUrl: tmpDb.databaseUrl,
     sessionSecret: 'test-secret',
     freeMaxCourses: 1,
     freeMonthlyTokens: 150000
@@ -162,7 +174,82 @@ test('owner seed, login cookie, invite creation, signup, quota, and logout flow'
       headers: { cookie: learnerCookie }
     });
     assert.equal(afterLogout.statusCode, 401);
+
+    // Invalid invite returns 403 even for an already-registered email (prevents email enumeration)
+    const enumAttempt = await app.inject({
+      method: 'POST',
+      url: '/api/auth/register',
+      payload: {
+        email: 'owner@stride.test',
+        password: 'some-password-123',
+        inviteCode: 'BOGUS-CODE'
+      }
+    });
+    assert.equal(enumAttempt.statusCode, 403);
+
+    // Malformed invite parameters rejected with 400
+    const badExpInv = await app.inject({
+      method: 'POST',
+      url: '/api/invites',
+      headers: { cookie: ownerCookie },
+      payload: { maxUses: 2, expiresAt: 'not-a-date' }
+    });
+    assert.equal(badExpInv.statusCode, 400);
+
+    const badUsesInv = await app.inject({
+      method: 'POST',
+      url: '/api/invites',
+      headers: { cookie: ownerCookie },
+      payload: { maxUses: 0 }
+    });
+    assert.equal(badUsesInv.statusCode, 400);
+
+    const badTierInv = await app.inject({
+      method: 'POST',
+      url: '/api/invites',
+      headers: { cookie: ownerCookie },
+      payload: { maxUses: 1, assignedTier: 'admin' }
+    });
+    assert.equal(badTierInv.statusCode, 400);
+
+    // Duplicate email with valid invite fails with 409 and does NOT consume the invite slot
+    const dupInvRes = await app.inject({
+      method: 'POST',
+      url: '/api/invites',
+      headers: { cookie: ownerCookie },
+      payload: { maxUses: 1 }
+    });
+    const dupInvCode = dupInvRes.json().invite.code;
+    const dupEmailReg = await app.inject({
+      method: 'POST',
+      url: '/api/auth/register',
+      payload: { email: 'owner@stride.test', password: 'owner-password-123', inviteCode: dupInvCode }
+    });
+    assert.equal(dupEmailReg.statusCode, 409);
+
+    const afterDupReg = await app.inject({
+      method: 'POST',
+      url: '/api/auth/register',
+      payload: { email: 'fresh@stride.test', password: 'fresh-password-123', inviteCode: dupInvCode }
+    });
+    assert.equal(afterDupReg.statusCode, 201);
   } finally {
     await app.close();
+    tmpDb.cleanup();
   }
+});
+
+test('buildApp enforces production SESSION_SECRET and strict numeric quota env parsing', async () => {
+  await assert.rejects(
+    () => buildApp({ databaseUrl: 'file::memory:', nodeEnv: 'production', sessionSecret: '' }),
+    /SESSION_SECRET/i
+  );
+  await assert.rejects(
+    () => buildApp({ databaseUrl: 'file::memory:', sessionSecret: 'ok', freeMaxCourses: 'abc' }),
+    /FREE_MAX_COURSES/i
+  );
+  await assert.rejects(
+    () => buildApp({ databaseUrl: 'file::memory:', sessionSecret: 'ok', freeMonthlyTokens: '' }),
+    /FREE_MONTHLY_TOKENS/i
+  );
 });

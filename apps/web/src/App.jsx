@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { api, ApiError } from './lib/api.js';
 import { useTheme } from './lib/theme.js';
-import { findActiveSessionEntry } from './lib/route-helpers.js';
+import { findActiveSessionEntry, summarizeCourseClient } from './lib/route-helpers.js';
 import { AuthGate } from './components/AuthGate.jsx';
 import { InvitePanel } from './components/InvitePanel.jsx';
 import { AppShell } from './components/AppShell.jsx';
@@ -232,8 +232,10 @@ export default function App() {
       await loadWorkspace(res.course.id);
       setActiveView('plan');
       notify(`Created "${res.course.title}".`);
+      return true;
     } catch (err) {
       setLibraryError(err.message || 'Could not create course.');
+      return false;
     } finally {
       setSaving(false);
     }
@@ -247,8 +249,10 @@ export default function App() {
       await loadWorkspace(res.course.id);
       setActiveView('plan');
       notify(`Imported "${res.course.title}".`);
+      return true;
     } catch (err) {
       setLibraryError(err.message || 'Could not import course.');
+      return false;
     } finally {
       setSaving(false);
     }
@@ -301,7 +305,7 @@ export default function App() {
         rationale
       });
       setActiveCourse(res.course);
-      setCourses((prev) => prev.map((c) => (c.id === res.course.id ? res.course : c)));
+      setCourses((prev) => prev.map((c) => (c.id === res.course.id ? summarizeCourseClient(res.course) : c)));
       notify(`Saved (v${res.course.version}).`);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
@@ -369,21 +373,23 @@ export default function App() {
       }
       setActiveSessionId(findActiveSessionEntry(next)?.session.id || sessionId);
       notify('Session wrapped up.');
-      return;
+      return true;
     }
 
     setSaving(true);
     try {
       const res = await api.wrapUpSession(activeCourse.id, sessionId, payload);
       setActiveCourse(res.course);
-      setCourses((prev) => prev.map((c) => (c.id === res.course.id ? res.course : c)));
+      setCourses((prev) => prev.map((c) => (c.id === res.course.id ? summarizeCourseClient(res.course) : c)));
       if (res.journalEntry) {
         setJournalEntries((prev) => [res.journalEntry, ...prev]);
       }
       setActiveSessionId(findActiveSessionEntry(res.course)?.session.id || sessionId);
       notify('Session wrapped up and saved.');
+      return true;
     } catch (err) {
       notify(err.message || 'Wrap-up failed.');
+      return false;
     } finally {
       setSaving(false);
     }
@@ -412,7 +418,7 @@ export default function App() {
         ...prev
       ]);
       notify('Journal note saved.');
-      return;
+      return true;
     }
 
     setSaving(true);
@@ -420,8 +426,10 @@ export default function App() {
       const res = await api.createJournal(activeCourse.id, payload);
       setJournalEntries((prev) => [res.entry, ...prev]);
       notify('Journal note saved.');
+      return true;
     } catch (err) {
       notify(err.message || 'Could not save journal note.');
+      return false;
     } finally {
       setSaving(false);
     }
@@ -433,7 +441,7 @@ export default function App() {
         prev.map((e) => (e.id === entryId ? { ...e, ...payload, updatedAt: new Date().toISOString() } : e))
       );
       notify('Journal note updated.');
-      return;
+      return true;
     }
 
     setSaving(true);
@@ -441,8 +449,10 @@ export default function App() {
       const res = await api.updateJournal(entryId, payload);
       setJournalEntries((prev) => prev.map((e) => (e.id === entryId ? res.entry : e)));
       notify('Journal note updated.');
+      return true;
     } catch (err) {
       notify(err.message || 'Could not update journal note.');
+      return false;
     } finally {
       setSaving(false);
     }
@@ -492,17 +502,19 @@ export default function App() {
       setActiveCourse(next);
       setCourses([next]);
       notify('Proof attached.');
-      return;
+      return true;
     }
 
     setSaving(true);
     try {
       const res = await api.addArtifact(activeCourse.id, targetId, payload);
       setActiveCourse(res.course);
-      setCourses((prev) => prev.map((c) => (c.id === res.course.id ? res.course : c)));
+      setCourses((prev) => prev.map((c) => (c.id === res.course.id ? summarizeCourseClient(res.course) : c)));
       notify('Proof attached.');
+      return true;
     } catch (err) {
       notify(err.message || 'Could not attach proof.');
+      return false;
     } finally {
       setSaving(false);
     }
@@ -530,7 +542,7 @@ export default function App() {
     try {
       const res = await api.removeArtifact(activeCourse.id, targetId, artifactId);
       setActiveCourse(res.course);
-      setCourses((prev) => prev.map((c) => (c.id === res.course.id ? res.course : c)));
+      setCourses((prev) => prev.map((c) => (c.id === res.course.id ? summarizeCourseClient(res.course) : c)));
       notify('Artifact removed.');
     } catch (err) {
       notify(err.message || 'Could not remove artifact.');

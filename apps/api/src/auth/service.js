@@ -93,42 +93,57 @@ export async function registerWithInvite(db, { email, password, inviteCode }, de
     return { ok: false, status: 403, code: 'INVALID_INVITE', error: 'A valid invite code is required.' };
   }
 
-  const [existingUser] = await db.select().from(users).where(eq(users.email, normalizedEmail));
-  if (existingUser) {
-    return { ok: false, status: 409, code: 'EMAIL_EXISTS', error: 'An account with this email already exists.' };
-  }
-
+  // Validate invite BEFORE checking email existence to prevent unauthenticated email enumeration
   const [invite] = await db.select().from(invites).where(eq(invites.code, normalizedCode));
   if (!invite) {
     return { ok: false, status: 403, code: 'INVALID_INVITE', error: 'Invite code not found.' };
   }
-  if (invite.expiresAt && new Date(invite.expiresAt).getTime() <= Date.now()) {
-    return { ok: false, status: 403, code: 'INVITE_EXPIRED', error: 'This invite code has expired.' };
+  if (invite.expiresAt) {
+    const expMs = new Date(invite.expiresAt).getTime();
+    if (!Number.isFinite(expMs) || expMs <= Date.now()) {
+      return { ok: false, status: 403, code: 'INVITE_EXPIRED', error: 'This invite code has expired.' };
+    }
   }
 
-  // Atomic conditional increment ensures maxUses cannot be bypassed by concurrent signups
-  const updated = await db
-    .update(invites)
-    .set({ usedCount: sql`${invites.usedCount} + 1` })
-    .where(and(eq(invites.id, invite.id), lt(invites.usedCount, invite.maxUses)))
-    .returning();
-  if (!updated || updated.length === 0) {
-    return { ok: false, status: 403, code: 'INVITE_EXHAUSTED', error: 'This invite code has reached its usage limit.' };
-  }
+  try {
+    return await db.transaction(async (tx) => {
+      const updated = await tx
+        .update(invites)
+        .set({ usedCount: sql`${invites.usedCount} + 1` })
+        .where(and(eq(invites.id, invite.id), lt(invites.usedCount, invite.maxUses)))
+        .returning();
+      if (!updated || updated.length === 0) {
+        return { ok: false, status: 403, code: 'INVITE_EXHAUSTED', error: 'This invite code has reached its usage limit.' };
+      }
 
-  const now = new Date().toISOString();
-  const userRow = {
-    id: `usr-${crypto.randomUUID()}`,
-    email: normalizedEmail,
-    passwordHash: hashPassword(password),
-    tier: invite.assignedTier || 'free',
-    createdAt: now,
-    updatedAt: now
-  };
-  await db.insert(users).values(userRow);
-  await ensureUserQuotaRow(db, userRow, defaults);
-  const { token, expiresAt } = await createSession(db, userRow.id);
-  return { ok: true, user: sanitizeUser(userRow), token, expiresAt };
+      const [existingUser] = await tx.select({ id: users.id }).from(users).where(eq(users.email, normalizedEmail));
+      if (existingUser) {
+        const err = new Error('EMAIL_EXISTS');
+        err.code = 'EMAIL_EXISTS';
+        throw err;
+      }
+
+      const now = new Date().toISOString();
+      const userRow = {
+        id: `usr-${crypto.randomUUID()}`,
+        email: normalizedEmail,
+        passwordHash: hashPassword(password),
+        tier: invite.assignedTier || 'free',
+        createdAt: now,
+        updatedAt: now
+      };
+      await tx.insert(users).values(userRow);
+      await ensureUserQuotaRow(tx, userRow, defaults);
+      const { token, expiresAt } = await createSession(tx, userRow.id);
+      return { ok: true, user: sanitizeUser(userRow), token, expiresAt };
+    });
+  } catch (err) {
+    const msg = String(err?.message || '');
+    if (err?.code === 'EMAIL_EXISTS' || msg.includes('UNIQUE constraint failed: users.email')) {
+      return { ok: false, status: 409, code: 'EMAIL_EXISTS', error: 'An account with this email already exists.' };
+    }
+    throw err;
+  }
 }
 
 export async function login(db, { email, password }) {
@@ -145,19 +160,34 @@ export async function login(db, { email, password }) {
 }
 
 export async function createInvite(db, ownerUserId, { maxUses = 1, expiresAt = null, assignedTier = 'free' } = {}) {
-  const safeMax = Number.isInteger(maxUses) && maxUses >= 1 && maxUses <= 100 ? maxUses : 1;
+  const parsedMax = Number(maxUses);
+  if (!Number.isInteger(parsedMax) || parsedMax < 1 || parsedMax > 100) {
+    return { ok: false, status: 400, code: 'INVALID_INVITE', error: 'maxUses must be an integer between 1 and 100.' };
+  }
+  if (!['free', 'pro'].includes(assignedTier)) {
+    return { ok: false, status: 400, code: 'INVALID_INVITE', error: 'assignedTier must be "free" or "pro".' };
+  }
+  let normalizedExpiresAt = null;
+  if (expiresAt !== null && expiresAt !== undefined && String(expiresAt).trim() !== '') {
+    const expMs = new Date(expiresAt).getTime();
+    if (!Number.isFinite(expMs)) {
+      return { ok: false, status: 400, code: 'INVALID_INVITE', error: 'expiresAt must be a valid ISO date string.' };
+    }
+    normalizedExpiresAt = new Date(expMs).toISOString();
+  }
+
   const row = {
     id: `inv-${crypto.randomUUID()}`,
     code: generateInviteCode(),
     createdByUserId: ownerUserId,
-    assignedTier: assignedTier === 'pro' ? 'pro' : 'free',
-    maxUses: safeMax,
+    assignedTier,
+    maxUses: parsedMax,
     usedCount: 0,
-    expiresAt: expiresAt || null,
+    expiresAt: normalizedExpiresAt,
     createdAt: new Date().toISOString()
   };
   await db.insert(invites).values(row);
-  return row;
+  return { ok: true, invite: row };
 }
 
 export async function listInvites(db, ownerUserId) {

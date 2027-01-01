@@ -1,3 +1,4 @@
+import '../env.js';
 import { createDb, initDb } from '../db/client.js';
 import { seedOwner } from '../auth/service.js';
 

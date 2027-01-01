@@ -2,6 +2,20 @@ import { z } from 'zod';
 
 const NonEmptyString = z.string().min(1);
 const IsoTimestamp = z.string().datetime({ offset: true });
+const HttpUrlSchema = z
+  .string()
+  .url()
+  .refine(
+    (val) => {
+      try {
+        const protocol = new URL(val).protocol;
+        return protocol === 'http:' || protocol === 'https:';
+      } catch {
+        return false;
+      }
+    },
+    { message: 'URL must use http or https protocol' }
+  );
 
 export const ResourceTypeSchema = z.enum([
   'video',
@@ -14,7 +28,7 @@ export const ResourceTypeSchema = z.enum([
 export const ResourceSchema = z.object({
   id: NonEmptyString,
   title: NonEmptyString,
-  url: z.string().url(),
+  url: HttpUrlSchema,
   type: ResourceTypeSchema,
   durationHint: z.string().min(1).optional(),
   timestampHint: z.string().min(1).optional(),
@@ -125,7 +139,7 @@ export const ArtifactSchema = z.object({
   id: NonEmptyString,
   practiceTargetId: NonEmptyString,
   title: NonEmptyString,
-  url: z.string().url().optional(),
+  url: HttpUrlSchema.optional(),
   note: z.string().optional(),
   createdAt: IsoTimestamp
 });

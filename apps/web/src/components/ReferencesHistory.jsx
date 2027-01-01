@@ -9,7 +9,7 @@ import {
   Video,
   Wrench
 } from 'lucide-react';
-import { collectReferences, flattenSessions } from '../lib/route-helpers.js';
+import { collectReferences, flattenSessions, safeExternalUrl } from '../lib/route-helpers.js';
 
 const TYPE_OPTIONS = ['all', 'video', 'interactive', 'article', 'download', 'tool'];
 
@@ -163,16 +163,22 @@ export function ReferencesHistory({ course, onOpenSession }) {
                       <ResourceTypeIcon type={ref.type} />
                     </span>
                     <div className="min-w-0">
-                      <a
-                        href={ref.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm font-semibold inline-flex items-center gap-1.5 hover:underline"
-                        style={{ color: 'var(--ink)' }}
-                      >
-                        <span>{ref.title}</span>
-                        <ExternalLink size={13} strokeWidth={1.75} style={{ color: 'var(--up)' }} aria-hidden="true" />
-                      </a>
+                      {safeExternalUrl(ref.url) ? (
+                        <a
+                          href={safeExternalUrl(ref.url)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm font-semibold inline-flex items-center gap-1.5 hover:underline"
+                          style={{ color: 'var(--ink)' }}
+                        >
+                          <span>{ref.title}</span>
+                          <ExternalLink size={13} strokeWidth={1.75} style={{ color: 'var(--up)' }} aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span className="text-sm font-semibold" style={{ color: 'var(--ink)' }}>
+                          {ref.title}
+                        </span>
+                      )}
                       {ref.note && (
                         <p className="text-xs mt-0.5" style={{ color: 'var(--ink-muted)' }}>
                           {ref.note}

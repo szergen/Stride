@@ -6,7 +6,7 @@ This document describes the shipped Milestone 2 backend API, SQLite/libSQL datab
 
 Stride uses a single SQLite/libSQL dialect via `drizzle-orm/libsql` and `@libsql/client`:
 
-- **Unit/integration tests:** `file::memory:`
+- **Unit/integration tests:** `file::memory:` for schema smoke checks; per-test temp SQLite files for transactional API tests (because `@libsql/client@0.14.0` resets the underlying connection handle after `transaction()`).
 - **Local development:** `file:./data/stride.db` (git-ignored)
 - **Hosted production (M4):** Turso / libSQL (`libsql://...` with `DATABASE_AUTH_TOKEN`)
 
@@ -52,14 +52,14 @@ All routes except `/api/health`, `/api/auth/login`, and `/api/auth/register` req
 - `POST /api/auth/login` — `{ email, password }` → sets session cookie, returns `{ user }`.
 - `POST /api/auth/logout` — Invalidates session row and clears cookie.
 - `GET /api/auth/me` — Returns `{ user }` or `401`.
-- `GET /api/me/quota` — Returns `{ quota }`.
+- `GET /api/me/quota` — Returns flat quota object `{ tier, maxCourses, coursesUsed, monthlyTokenLimit, tokensUsedPeriod, periodResetAt }`.
 - `GET /api/invites` *(owner only)* — Lists generated invite codes (`403` for non-owners).
 - `POST /api/invites` *(owner only)* — `{ maxUses?, expiresAt?, assignedTier? }` → creates invite code (`403` for non-owners).
 
 ### Courses, Plan CRUD, Wrap-Up, Proof Shelf & Export
 
 - `GET /api/courses` — Lists courses owned by `req.user.id`.
-- `POST /api/courses` — `{ course }` validated with `validateCourse()` (enforces course quota → `402`).
+- `POST /api/courses` — Accepts `{ course }` validated with `validateCourse()`, or `{ title, domain, description?, sourceType? }` to create a starter course (enforces course quota → `402`).
 - `POST /api/courses/seed/koala` — Clones the *Koala Sampler* fixture and 2 starter journal notes under `req.user.id` (enforces course quota → `402`).
 - `GET /api/courses/:id` — Returns `{ course, revisions }`.
 - `PUT /api/courses/:id/plan` — `{ expectedVersion, course, rationale? }` validates schema, enforces optimistic locking (`409` on stale `expectedVersion`), increments `version`, and records a `plan_revisions` entry (`actor: 'user'`).

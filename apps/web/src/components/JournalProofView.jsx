@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, ExternalLink, Paperclip, Pencil, Plus, Trash2 } from 'lucide-react';
-import { flattenSessions, formatShortDate } from '../lib/route-helpers.js';
+import { flattenSessions, formatShortDate, safeExternalUrl } from '../lib/route-helpers.js';
 
 const TAG_OPTIONS = ['all', 'mix-note', 'reflection', 'blocker', 'idea'];
 
@@ -77,34 +77,34 @@ export function JournalProofView({
   const handleSubmitJournal = async (e) => {
     e.preventDefault();
     if (!body.trim()) return;
-    if (editingEntryId) {
-      await onUpdateJournal(editingEntryId, {
-        title: title.trim() || undefined,
-        body: body.trim(),
-        tags: [tag]
-      });
-    } else {
-      await onCreateJournal({
-        title: title.trim() || undefined,
-        body: body.trim(),
-        tags: [tag]
-      });
-    }
-    resetJournalForm();
+    const ok = editingEntryId
+      ? await onUpdateJournal(editingEntryId, {
+          title: title.trim() || undefined,
+          body: body.trim(),
+          tags: [tag]
+        })
+      : await onCreateJournal({
+          title: title.trim() || undefined,
+          body: body.trim(),
+          tags: [tag]
+        });
+    if (ok !== false) resetJournalForm();
   };
 
   const handleSubmitArtifact = async (e, targetId) => {
     e.preventDefault();
     if (!artTitle.trim()) return;
-    await onAddArtifact(targetId, {
+    const ok = await onAddArtifact(targetId, {
       title: artTitle.trim(),
       url: artUrl.trim() || undefined,
       note: artNote.trim() || undefined
     });
-    setArtTitle('');
-    setArtUrl('');
-    setArtNote('');
-    setOpenTargetId(null);
+    if (ok !== false) {
+      setArtTitle('');
+      setArtUrl('');
+      setArtNote('');
+      setOpenTargetId(null);
+    }
   };
 
   return (
@@ -376,9 +376,9 @@ export function JournalProofView({
                                   {art.note}
                                 </p>
                               )}
-                              {art.url && (
+                              {safeExternalUrl(art.url) && (
                                 <a
-                                  href={art.url}
+                                  href={safeExternalUrl(art.url)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1 text-xs font-semibold mt-1 hover:underline"

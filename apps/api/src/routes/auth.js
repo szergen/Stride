@@ -57,12 +57,15 @@ export async function authRoutes(app) {
 
   app.post('/api/invites', { preHandler: [app.requireOwner] }, async (req, reply) => {
     const body = req.body || {};
-    const invite = await createInvite(app.db, req.user.id, {
+    const res = await createInvite(app.db, req.user.id, {
       maxUses: body.maxUses ?? 1,
       expiresAt: body.expiresAt ?? null,
       assignedTier: body.assignedTier ?? 'free'
     });
-    return reply.code(201).send({ invite });
+    if (!res.ok) {
+      return reply.code(res.status).send({ code: res.code, error: res.error });
+    }
+    return reply.code(201).send({ invite: res.invite });
   });
 
   app.get('/api/invites', { preHandler: [app.requireOwner] }, async (req) => {

@@ -11,7 +11,7 @@ import {
   Wrench
 } from 'lucide-react';
 import { WidgetRenderer } from '../widgets/WidgetRenderer.jsx';
-import { findActiveSessionEntry, findSessionById, flattenSessions } from '../lib/route-helpers.js';
+import { findActiveSessionEntry, findSessionById, flattenSessions, safeExternalUrl } from '../lib/route-helpers.js';
 
 function ResourceIcon({ type }) {
   if (type === 'video') return <Video size={16} strokeWidth={1.75} aria-hidden="true" />;
@@ -70,14 +70,16 @@ export function SessionMode({
   const widgets = session.widgets?.length ? session.widgets : mod.widgets || [];
 
   const handleConfirmWrapUp = async () => {
-    await onWrapUp(session.id, {
+    const ok = await onWrapUp(session.id, {
       markCompleted,
       milestoneIds: selectedMilestones,
       journalNote: journalNote.trim() || undefined,
       journalTag
     });
-    setWrapOpen(false);
-    setJournalNote('');
+    if (ok !== false) {
+      setWrapOpen(false);
+      setJournalNote('');
+    }
   };
 
   return (
@@ -277,10 +279,13 @@ export function SessionMode({
               </p>
             ) : (
               <div className="flex flex-col divide-y" style={{ borderColor: 'var(--border)' }}>
-                {session.resources.map((res) => (
+                {session.resources.map((res) => {
+                  const href = safeExternalUrl(res.url);
+                  if (!href) return null;
+                  return (
                   <a
                     key={res.id}
-                    href={res.url}
+                    href={href}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-3 transition-opacity hover:opacity-85 min-h-[48px]"
@@ -313,7 +318,8 @@ export function SessionMode({
                       <ExternalLink size={14} strokeWidth={1.75} style={{ color: 'var(--up)' }} aria-hidden="true" />
                     </div>
                   </a>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

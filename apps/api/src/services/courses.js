@@ -85,9 +85,6 @@ export async function getCourseDetail(db, userId, courseId) {
 }
 
 export async function createCourse(db, user, input, quotaDefaults) {
-  const check = await assertCanCreateCourse(db, user, quotaDefaults);
-  if (!check.ok) return check;
-
   const now = new Date().toISOString();
   let candidate;
   if (input && input.course) {
@@ -144,24 +141,25 @@ export async function createCourse(db, user, input, quotaDefaults) {
     return { ok: false, status: 400, code: 'INVALID_COURSE', error: err.message };
   }
 
-  await db.insert(courses).values({
-    id: validated.id,
-    userId: user.id,
-    title: validated.title,
-    domain: validated.domain,
-    status: validated.status,
-    version: validated.version,
-    dataJson: JSON.stringify(validated),
-    createdAt: validated.createdAt,
-    updatedAt: validated.updatedAt
+  return db.transaction(async (tx) => {
+    const check = await assertCanCreateCourse(tx, user, quotaDefaults);
+    if (!check.ok) return check;
+    await tx.insert(courses).values({
+      id: validated.id,
+      userId: user.id,
+      title: validated.title,
+      domain: validated.domain,
+      status: validated.status,
+      version: validated.version,
+      dataJson: JSON.stringify(validated),
+      createdAt: validated.createdAt,
+      updatedAt: validated.updatedAt
+    });
+    return { ok: true, course: validated };
   });
-  return { ok: true, course: validated };
 }
 
 export async function seedKoalaCourse(db, user, quotaDefaults) {
-  const check = await assertCanCreateCourse(db, user, quotaDefaults);
-  if (!check.ok) return check;
-
   const now = new Date().toISOString();
   const fixture = loadKoalaSamplerFixture();
   const course = validateCourse({
@@ -173,33 +171,37 @@ export async function seedKoalaCourse(db, user, quotaDefaults) {
     updatedAt: now
   });
 
-  await db.insert(courses).values({
-    id: course.id,
-    userId: user.id,
-    title: course.title,
-    domain: course.domain,
-    status: course.status,
-    version: course.version,
-    dataJson: JSON.stringify(course),
-    createdAt: course.createdAt,
-    updatedAt: course.updatedAt
-  });
+  return db.transaction(async (tx) => {
+    const check = await assertCanCreateCourse(tx, user, quotaDefaults);
+    if (!check.ok) return check;
 
-  // Seed a couple of realistic journal notes matching the approved mock
-  await createJournalEntry(db, user.id, course.id, {
-    sessionId: 'koala-w1-d2',
-    title: 'Speaker check on Day 2 Techno loop',
-    body: 'Offbeat hi-hat sounded sharp at 132 BPM. Try 55% swing in Week 2 and soften velocity.',
-    tags: ['mix-note']
-  });
-  await createJournalEntry(db, user.id, course.id, {
-    sessionId: 'koala-w1-d2',
-    title: 'Household sample ideas',
-    body: 'Recording a ceramic mug tap gave a tighter transient than the stock rimshot.',
-    tags: ['idea']
-  });
+    await tx.insert(courses).values({
+      id: course.id,
+      userId: user.id,
+      title: course.title,
+      domain: course.domain,
+      status: course.status,
+      version: course.version,
+      dataJson: JSON.stringify(course),
+      createdAt: course.createdAt,
+      updatedAt: course.updatedAt
+    });
 
-  return { ok: true, course };
+    await createJournalEntry(tx, user.id, course.id, {
+      sessionId: 'koala-w1-d2',
+      title: 'Speaker check on Day 2 Techno loop',
+      body: 'Offbeat hi-hat sounded sharp at 132 BPM. Try 55% swing in Week 2 and soften velocity.',
+      tags: ['mix-note']
+    });
+    await createJournalEntry(tx, user.id, course.id, {
+      sessionId: 'koala-w1-d2',
+      title: 'Household sample ideas',
+      body: 'Recording a ceramic mug tap gave a tighter transient than the stock rimshot.',
+      tags: ['idea']
+    });
+
+    return { ok: true, course };
+  });
 }
 
 export async function replaceCoursePlan(db, userId, courseId, { expectedVersion, course: nextInput, rationale }) {
@@ -235,48 +237,50 @@ export async function replaceCoursePlan(db, userId, courseId, { expectedVersion,
     return { ok: false, status: 400, code: 'INVALID_COURSE', error: err.message };
   }
 
-  const updated = await db
-    .update(courses)
-    .set({
-      title: validated.title,
-      domain: validated.domain,
-      status: validated.status,
-      version: validated.version,
-      dataJson: JSON.stringify(validated),
-      updatedAt: now
-    })
-    .where(and(eq(courses.id, courseId), eq(courses.userId, userId), eq(courses.version, row.version)))
-    .returning();
-  if (!updated || updated.length === 0) {
-    return { ok: false, status: 409, code: 'VERSION_CONFLICT', error: 'Course was updated concurrently.' };
-  }
+  return db.transaction(async (tx) => {
+    const updated = await tx
+      .update(courses)
+      .set({
+        title: validated.title,
+        domain: validated.domain,
+        status: validated.status,
+        version: validated.version,
+        dataJson: JSON.stringify(validated),
+        updatedAt: now
+      })
+      .where(and(eq(courses.id, courseId), eq(courses.userId, userId), eq(courses.version, row.version)))
+      .returning();
+    if (!updated || updated.length === 0) {
+      return { ok: false, status: 409, code: 'VERSION_CONFLICT', error: 'Course was updated concurrently.' };
+    }
 
-  const rev = {
-    id: `rev-${crypto.randomUUID()}`,
-    courseId,
-    baseVersion: row.version,
-    newVersion: validated.version,
-    actor: 'user',
-    rationale: String(rationale || 'Manual plan update').trim() || 'Manual plan update',
-    patchOps: [],
-    status: 'applied',
-    createdAt: now
-  };
-  await db.insert(planRevisions).values({
-    id: rev.id,
-    courseId,
-    baseVersion: rev.baseVersion,
-    newVersion: rev.newVersion,
-    actor: rev.actor,
-    agentId: null,
-    rationale: rev.rationale,
-    patchOpsJson: '[]',
-    previousRecapJson: null,
-    status: rev.status,
-    createdAt: rev.createdAt
+    const rev = {
+      id: `rev-${crypto.randomUUID()}`,
+      courseId,
+      baseVersion: row.version,
+      newVersion: validated.version,
+      actor: 'user',
+      rationale: String(rationale || 'Manual plan update').trim() || 'Manual plan update',
+      patchOps: [],
+      status: 'applied',
+      createdAt: now
+    };
+    await tx.insert(planRevisions).values({
+      id: rev.id,
+      courseId,
+      baseVersion: rev.baseVersion,
+      newVersion: rev.newVersion,
+      actor: rev.actor,
+      agentId: null,
+      rationale: rev.rationale,
+      patchOpsJson: '[]',
+      previousRecapJson: null,
+      status: rev.status,
+      createdAt: rev.createdAt
+    });
+
+    return { ok: true, course: validated, revision: rev };
   });
-
-  return { ok: true, course: validated, revision: rev };
 }
 
 export async function updateCourseStatus(db, userId, courseId, status) {
@@ -291,11 +295,15 @@ export async function updateCourseStatus(db, userId, courseId, status) {
 
   const current = rowToCourse(row);
   const now = new Date().toISOString();
-  const next = { ...current, status, updatedAt: now };
-  await db
+  const next = { ...current, status, version: row.version + 1, updatedAt: now };
+  const updated = await db
     .update(courses)
-    .set({ status, dataJson: JSON.stringify(next), updatedAt: now })
-    .where(and(eq(courses.id, courseId), eq(courses.userId, userId)));
+    .set({ status, version: next.version, dataJson: JSON.stringify(next), updatedAt: now })
+    .where(and(eq(courses.id, courseId), eq(courses.userId, userId), eq(courses.version, row.version)))
+    .returning();
+  if (!updated || updated.length === 0) {
+    return { ok: false, status: 409, code: 'VERSION_CONFLICT', error: 'Course was updated concurrently.' };
+  }
   return { ok: true, course: next };
 }
 
@@ -331,8 +339,11 @@ export async function wrapUpSession(db, userId, courseId, sessionId, input = {})
   if (!targetSession) return { ok: false, status: 404, code: 'NOT_FOUND', error: 'Session not found.' };
 
   if (input.markCompleted !== false) {
+    const wasCompleted = targetSession.status === 'completed';
     targetSession.status = 'completed';
-    targetSession.completedAt = now;
+    if (!wasCompleted || !targetSession.completedAt) {
+      targetSession.completedAt = now;
+    }
     // Promote next pending session in the course if none is in_progress
     const hasActive = next.modules.some((m) => m.sessions.some((s) => s.status === 'in_progress'));
     if (!hasActive) {
@@ -359,37 +370,44 @@ export async function wrapUpSession(db, userId, courseId, sessionId, input = {})
   next.version = row.version + 1;
   next.updatedAt = now;
   const validated = validateCourse(next);
-  await db
-    .update(courses)
-    .set({ version: validated.version, dataJson: JSON.stringify(validated), updatedAt: now })
-    .where(and(eq(courses.id, courseId), eq(courses.userId, userId)));
 
-  await db.insert(planRevisions).values({
-    id: `rev-${crypto.randomUUID()}`,
-    courseId,
-    baseVersion: row.version,
-    newVersion: validated.version,
-    actor: 'user',
-    agentId: null,
-    rationale: `Wrapped up ${targetSession.label}: ${targetSession.title}`,
-    patchOpsJson: '[]',
-    previousRecapJson: null,
-    status: 'applied',
-    createdAt: now
-  });
+  return db.transaction(async (tx) => {
+    const updated = await tx
+      .update(courses)
+      .set({ version: validated.version, dataJson: JSON.stringify(validated), updatedAt: now })
+      .where(and(eq(courses.id, courseId), eq(courses.userId, userId), eq(courses.version, row.version)))
+      .returning();
+    if (!updated || updated.length === 0) {
+      return { ok: false, status: 409, code: 'VERSION_CONFLICT', error: 'Course was updated concurrently.' };
+    }
 
-  let journalEntry = null;
-  if (input.journalNote && String(input.journalNote).trim()) {
-    const jRes = await createJournalEntry(db, userId, courseId, {
-      sessionId,
-      title: `${targetSession.label} wrap-up`,
-      body: String(input.journalNote).trim(),
-      tags: [input.journalTag || 'reflection']
+    await tx.insert(planRevisions).values({
+      id: `rev-${crypto.randomUUID()}`,
+      courseId,
+      baseVersion: row.version,
+      newVersion: validated.version,
+      actor: 'user',
+      agentId: null,
+      rationale: `Wrapped up ${targetSession.label}: ${targetSession.title}`,
+      patchOpsJson: '[]',
+      previousRecapJson: null,
+      status: 'applied',
+      createdAt: now
     });
-    if (jRes.ok) journalEntry = jRes.entry;
-  }
 
-  return { ok: true, course: validated, journalEntry };
+    let journalEntry = null;
+    if (input.journalNote && String(input.journalNote).trim()) {
+      const jRes = await createJournalEntry(tx, userId, courseId, {
+        sessionId,
+        title: `${targetSession.label} wrap-up`,
+        body: String(input.journalNote).trim(),
+        tags: [input.journalTag || 'reflection']
+      });
+      if (jRes.ok) journalEntry = jRes.entry;
+    }
+
+    return { ok: true, course: validated, journalEntry };
+  });
 }
 
 export async function addArtifact(db, userId, courseId, targetId, input = {}) {
@@ -423,10 +441,14 @@ export async function addArtifact(db, userId, courseId, targetId, input = {}) {
   next.updatedAt = now;
 
   const validated = validateCourse(next);
-  await db
+  const updated = await db
     .update(courses)
     .set({ version: validated.version, dataJson: JSON.stringify(validated), updatedAt: now })
-    .where(and(eq(courses.id, courseId), eq(courses.userId, userId)));
+    .where(and(eq(courses.id, courseId), eq(courses.userId, userId), eq(courses.version, row.version)))
+    .returning();
+  if (!updated || updated.length === 0) {
+    return { ok: false, status: 409, code: 'VERSION_CONFLICT', error: 'Course was updated concurrently.' };
+  }
 
   return { ok: true, course: validated, artifact: parsed.data };
 }
@@ -450,10 +472,14 @@ export async function removeArtifact(db, userId, courseId, targetId, artifactId)
   next.updatedAt = new Date().toISOString();
 
   const validated = validateCourse(next);
-  await db
+  const updated = await db
     .update(courses)
     .set({ version: validated.version, dataJson: JSON.stringify(validated), updatedAt: validated.updatedAt })
-    .where(and(eq(courses.id, courseId), eq(courses.userId, userId)));
+    .where(and(eq(courses.id, courseId), eq(courses.userId, userId), eq(courses.version, row.version)))
+    .returning();
+  if (!updated || updated.length === 0) {
+    return { ok: false, status: 409, code: 'VERSION_CONFLICT', error: 'Course was updated concurrently.' };
+  }
 
   return { ok: true, course: validated };
 }

@@ -1,7 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { buildApp } from '../src/app.js';
 import { seedOwner } from '../src/auth/service.js';
+
+function createTempDb() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stride-courses-test-'));
+  return {
+    databaseUrl: `file:${path.join(dir, 'test.db')}`,
+    cleanup: () => fs.rmSync(dir, { recursive: true, force: true })
+  };
+}
 
 function cookieHeader(res) {
   const raw = Array.isArray(res.headers['set-cookie'])
@@ -37,8 +48,9 @@ async function setupTwoUsers(app) {
 }
 
 test('courses lifecycle, quota cap, optimistic lock, wrap-up, artifacts, export, journal & tenant isolation', async () => {
+  const tmpDb = createTempDb();
   const app = await buildApp({
-    databaseUrl: 'file::memory:',
+    databaseUrl: tmpDb.databaseUrl,
     sessionSecret: 'test-secret',
     freeMaxCourses: 1,
     freeMonthlyTokens: 150000
@@ -99,6 +111,7 @@ test('courses lifecycle, quota cap, optimistic lock, wrap-up, artifacts, export,
       payload: { status: 'archived' }
     });
     assert.equal(archFree.statusCode, 200);
+    assert.equal(archFree.json().course.version, 2);
 
     const freeSecond = await app.inject({
       method: 'POST',
@@ -147,8 +160,19 @@ test('courses lifecycle, quota cap, optimistic lock, wrap-up, artifacts, export,
     assert.equal(wrapRes.statusCode, 200);
     const wrappedCourse = wrapRes.json().course;
     assert.equal(wrappedCourse.modules[0].sessions[2].status, 'completed');
+    const firstCompletedAt = wrappedCourse.modules[0].sessions[2].completedAt;
     assert.equal(wrappedCourse.modules[0].milestones[2].completed, true);
     assert.equal(wrapRes.json().journalEntry.body, 'Ghost snare felt great at 172 BPM.');
+
+    // Wrapping up an already-completed session preserves its original completedAt timestamp
+    const reWrapRes = await app.inject({
+      method: 'POST',
+      url: `/api/courses/${koala.id}/sessions/koala-w1-d3/wrap-up`,
+      headers: { cookie: ownerCookie },
+      payload: { markCompleted: true }
+    });
+    assert.equal(reWrapRes.statusCode, 200);
+    assert.equal(reWrapRes.json().course.modules[0].sessions[2].completedAt, firstCompletedAt);
 
     // Proof Shelf artifact attach & remove
     const artRes = await app.inject({
@@ -245,5 +269,6 @@ test('courses lifecycle, quota cap, optimistic lock, wrap-up, artifacts, export,
     assert.equal(listAfter.json().courses.length, 1); // only Arduino Basics left
   } finally {
     await app.close();
+    tmpDb.cleanup();
   }
 });

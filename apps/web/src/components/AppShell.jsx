@@ -233,15 +233,39 @@ export function AppShell({
                     : shortTitle(course?.title)}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
-              style={{ background: 'var(--rail-surface)', border: '1px solid var(--rail-border)', color: 'var(--rail-ink)' }}
-              aria-label="Toggle light or dark mode"
-            >
-              {theme === 'dark' ? <Sun size={17} strokeWidth={1.75} aria-hidden="true" /> : <Moon size={17} strokeWidth={1.75} aria-hidden="true" />}
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {isOwner && !demoMode && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('invites')}
+                  className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
+                  style={{ background: 'var(--rail-surface)', border: '1px solid var(--rail-border)', color: 'var(--rail-ink)' }}
+                  aria-label="Invite codes"
+                >
+                  <KeyRound size={17} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
+                style={{ background: 'var(--rail-surface)', border: '1px solid var(--rail-border)', color: 'var(--rail-ink)' }}
+                aria-label="Toggle light or dark mode"
+              >
+                {theme === 'dark' ? <Sun size={17} strokeWidth={1.75} aria-hidden="true" /> : <Moon size={17} strokeWidth={1.75} aria-hidden="true" />}
+              </button>
+              {!demoMode && (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
+                  style={{ background: 'var(--rail-surface)', border: '1px solid var(--rail-border)', color: 'var(--rail-ink)' }}
+                  aria-label="Sign out"
+                >
+                  <LogOut size={17} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="hidden sm:flex items-center gap-3 min-w-0">
@@ -281,6 +305,18 @@ export function AppShell({
               <MessageSquare size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>Coach</span>
             </button>
+            {!demoMode && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="lg:hidden btn-ghost inline-flex items-center justify-center w-11 h-11 rounded-lg border"
+                style={{ borderColor: 'var(--border)', color: 'var(--ink)' }}
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </header>
 

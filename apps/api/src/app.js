@@ -7,14 +7,45 @@ import { authRoutes, SESSION_COOKIE_NAME } from './routes/auth.js';
 import { courseRoutes } from './routes/courses.js';
 import { journalRoutes } from './routes/journal.js';
 
+function parseQuotaInt(raw, fallback, name) {
+  if (raw === undefined || raw === null) return fallback;
+  const text = String(raw).trim();
+  if (!text || !/^\d+$/.test(text)) {
+    throw new Error(`${name} must be a non-negative integer.`);
+  }
+  const value = Number(text);
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new Error(`${name} must be a non-negative integer.`);
+  }
+  return value;
+}
+
 export async function buildApp(options = {}) {
+  const nodeEnv = options.nodeEnv || process.env.NODE_ENV || 'development';
+  const isProd = nodeEnv === 'production';
+
   const databaseUrl = options.databaseUrl || process.env.DATABASE_URL || 'file:./data/stride.db';
   const databaseAuthToken = options.databaseAuthToken || process.env.DATABASE_AUTH_TOKEN || undefined;
-  const sessionSecret = options.sessionSecret || process.env.SESSION_SECRET || 'dev-insecure-change-me';
-  const corsOrigin = options.corsOrigin || process.env.CORS_ORIGIN || true;
-  const nodeEnv = options.nodeEnv || process.env.NODE_ENV || 'development';
-  const freeMaxCourses = Number(options.freeMaxCourses ?? process.env.FREE_MAX_COURSES ?? 1);
-  const freeMonthlyTokens = Number(options.freeMonthlyTokens ?? process.env.FREE_MONTHLY_TOKENS ?? 150000);
+
+  const rawSecret = options.sessionSecret !== undefined ? options.sessionSecret : process.env.SESSION_SECRET;
+  const sessionSecret = rawSecret || (isProd ? '' : 'dev-insecure-change-me');
+  if (isProd && !sessionSecret) {
+    throw new Error('SESSION_SECRET is required in production.');
+  }
+
+  const rawCors = options.corsOrigin !== undefined ? options.corsOrigin : process.env.CORS_ORIGIN;
+  const corsOrigin = rawCors ? rawCors : isProd ? false : true;
+
+  const freeMaxCourses = parseQuotaInt(
+    options.freeMaxCourses !== undefined ? options.freeMaxCourses : process.env.FREE_MAX_COURSES,
+    1,
+    'FREE_MAX_COURSES'
+  );
+  const freeMonthlyTokens = parseQuotaInt(
+    options.freeMonthlyTokens !== undefined ? options.freeMonthlyTokens : process.env.FREE_MONTHLY_TOKENS,
+    150000,
+    'FREE_MONTHLY_TOKENS'
+  );
 
   const { client, db } = createDb(databaseUrl, databaseAuthToken);
   await initDb(client);
