@@ -35,3 +35,5 @@ export {
   classifyPatchConfirmation,
   applyPlanPatch
 } from './patch.js';
+
+export { loadKoalaSamplerFixture } from './fixtures.js';

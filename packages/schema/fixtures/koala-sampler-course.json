@@ -1,0 +1,799 @@
+{
+  "id": "koala-sampler-techno-dnb",
+  "userId": "user-owner",
+  "title": "Music Production Learning Plan – Koala Sampler (iPad)",
+  "domain": "music-production",
+  "description": "4-week beginner guide (~30–45 minutes per session, 3–4 days per week) exploring Techno and Drum & Bass (DnB) on Koala Sampler with no prior music theory or instrument experience.",
+  "status": "active",
+  "version": 1,
+  "sourceType": "gdoc",
+  "sourceRef": "1rW9RbgBThCw8vrjrJdkywNf4osohk6T6FcObin3gZVI",
+  "recapLearned": "Built a 4-bar 132 BPM Techno loop (4/4 kick + offbeat hi-hat) and recorded household percussion hits directly onto Koala pads.",
+  "recapNext": "172 BPM two-step DnB break (kick 1 & 11, snare 5 & 13), ghost snare velocity variation, and recording a 30–60s live FX screen-capture jam.",
+  "recapUpdatedAt": "2027-01-01T18:00:00.000Z",
+  "overarchingTargets": [
+    {
+      "id": "koala-target-1",
+      "title": "Finish and export your first complete 2–3 minute track",
+      "description": "Export a full track rather than stopping at a 10-second loop.",
+      "scope": "course",
+      "completed": false,
+      "artifacts": []
+    },
+    {
+      "id": "koala-target-2",
+      "title": "Publish or share your first track publicly (or unlisted)",
+      "description": "Share on SoundCloud, YouTube, Bandcamp, or r/KoalaSampler to break the perfectionism barrier.",
+      "scope": "course",
+      "completed": false,
+      "artifacts": []
+    },
+    {
+      "id": "koala-target-3",
+      "title": "Record one 60-second live jam video using Koala's Perform tab",
+      "description": "Capture screen recording on iPad and save or share it.",
+      "scope": "course",
+      "completed": false,
+      "artifacts": []
+    },
+    {
+      "id": "koala-target-4",
+      "title": "Open your exported .als project in Ableton Live Trial on laptop",
+      "description": "Test the full mobile-to-desktop workflow.",
+      "scope": "course",
+      "completed": false,
+      "artifacts": []
+    }
+  ],
+  "modules": [
+    {
+      "id": "koala-w1",
+      "order": 1,
+      "title": "Week 1: Foundations & Your First Beat (Play)",
+      "goal": "Get comfortable with Koala's interface and build your first loops.",
+      "sessions": [
+        {
+          "id": "koala-w1-d1",
+          "order": 1,
+          "label": "Day 1",
+          "title": "Setup & Rhythm Concepts",
+          "estimatedMinutes": 25,
+          "goal": "Install Koala Sampler, connect wired headphones, and feel 132 vs 172 BPM.",
+          "resources": [
+            {
+              "id": "koala-w1-d1-res-1",
+              "title": "Koala Sampler on the App Store",
+              "url": "https://apps.apple.com/gb/app/koala-sampler/id1449584007",
+              "type": "tool",
+              "note": "One-time universal purchase across iPhone and iPad; use wired headphones for zero-latency pad playing."
+            },
+            {
+              "id": "koala-w1-d1-res-2",
+              "title": "Ableton Learning Music – Beats",
+              "url": "https://learningmusic.ableton.com/make-beats/make-beats.html",
+              "type": "interactive",
+              "durationHint": "20–30 min",
+              "note": "Visual 16-step grid right in your browser."
+            }
+          ],
+          "exercise": "Install Koala Sampler with wired headphones and walk through the interactive 16-step beat grid.",
+          "drills": [
+            {
+              "id": "koala-w1-d1-drill-1",
+              "title": "Tap pulse to Techno vs DnB",
+              "description": "Tap out a steady 1-2-3-4 pulse on the table while listening to one favorite Techno (~132 BPM) and one DnB (~172 BPM) track.",
+              "origin": "plan",
+              "completed": true,
+              "completedAt": "2026-12-30T19:00:00.000Z"
+            },
+            {
+              "id": "koala-w1-d1-drill-2",
+              "title": "Recreate 16-step pattern on 2 pads",
+              "description": "Recreate the simple 16-step grid pattern from Ableton Learning Music directly on 2 pads in Koala Sampler.",
+              "origin": "plan",
+              "completed": true,
+              "completedAt": "2026-12-30T19:20:00.000Z"
+            }
+          ],
+          "widgets": [
+            {
+              "id": "koala-w1-d1-widget-1",
+              "widgetType": "reference-card",
+              "title": "Koala 3 Main Screens",
+              "props": {
+                "items": [
+                  { "label": "Sample", "value": "Record or import sounds onto pads" },
+                  { "label": "Sequence", "value": "Build 4-bar loops and patterns" },
+                  { "label": "Perform", "value": "Play live FX (Filter, Reverb, Delay, Stutter)" }
+                ]
+              }
+            }
+          ],
+          "status": "completed",
+          "completedAt": "2026-12-30T19:30:00.000Z"
+        },
+        {
+          "id": "koala-w1-d2",
+          "order": 2,
+          "label": "Day 2",
+          "title": "Your First Techno Loop (132 BPM)",
+          "estimatedMinutes": 35,
+          "goal": "Program a classic 4/4 Techno loop and sample household sounds.",
+          "resources": [
+            {
+              "id": "koala-w1-d2-res-1",
+              "title": "Koala Sampler Basic Tutorial – elf audio",
+              "url": "http://www.youtube.com/watch?v=i2p4qdJhRYI",
+              "type": "video",
+              "durationHint": "~12 min"
+            },
+            {
+              "id": "koala-w1-d2-res-2",
+              "title": "The Best App For Beatmakers (Koala Beginner's Tutorial) – TAETRO",
+              "url": "http://www.youtube.com/watch?v=TIUQFMYuaI8",
+              "type": "video",
+              "durationHint": "~32 min"
+            }
+          ],
+          "exercise": "Set BPM to 132. Place a Kick on steps 1, 5, 9, 13 and an open Hi-hat on 3, 7, 11, 15.",
+          "drills": [
+            {
+              "id": "koala-w1-d2-drill-1",
+              "title": "Add 4-bar clap/snare variation",
+              "description": "Build a second 4-bar Techno variation by adding a Clap or Snare on steps 5 and 13, then toggle it on/off every 4 bars.",
+              "origin": "plan",
+              "completed": true,
+              "completedAt": "2026-12-31T19:00:00.000Z"
+            },
+            {
+              "id": "koala-w1-d2-drill-2",
+              "title": "Record 2–3 household sounds",
+              "description": "Record tapping a mug or zipping a bag with the iPad mic and replace one hi-hat or percussion hit with your own sample.",
+              "origin": "plan",
+              "completed": true,
+              "completedAt": "2026-12-31T19:15:00.000Z"
+            }
+          ],
+          "widgets": [
+            {
+              "id": "koala-w1-d2-widget-1",
+              "widgetType": "step-sequencer",
+              "title": "Techno 4/4 (132 BPM)",
+              "props": {
+                "bpm": 132,
+                "presetLabel": "Techno 132 BPM",
+                "tracks": [
+                  { "name": "Kick", "steps": [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0] },
+                  { "name": "Snare", "steps": [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0] },
+                  { "name": "Hi-hat", "steps": [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0] }
+                ]
+              }
+            }
+          ],
+          "status": "completed",
+          "completedAt": "2026-12-31T19:30:00.000Z"
+        },
+        {
+          "id": "koala-w1-d3",
+          "order": 3,
+          "label": "Day 3",
+          "title": "Your First Drum & Bass Loop (172 BPM)",
+          "estimatedMinutes": 35,
+          "goal": "Build a clean two-step DnB groove with kick, snare, and ghost hits.",
+          "resources": [
+            {
+              "id": "koala-w1-d3-res-1",
+              "title": "Tips For Making Drum & Bass Breaks With Koala Sampler – NervousCook$",
+              "url": "http://www.youtube.com/watch?v=I5pLuDl6gnM",
+              "type": "video",
+              "durationHint": "~28 min"
+            }
+          ],
+          "exercise": "Set BPM to 172. Two-step pattern: Kick on 1 and 11, Snare on 5 and 13, fast Hi-hat on every step or every two steps.",
+          "drills": [
+            {
+              "id": "koala-w1-d3-drill-1",
+              "title": "Add ghost snare hit",
+              "description": "Duplicate your two-step DnB pattern and add a subtle second snare hit (ghost snare) near step 8 or 16 at lower velocity/volume.",
+              "origin": "plan",
+              "completed": false
+            },
+            {
+              "id": "koala-w1-d3-drill-2",
+              "title": "Shift second kick placement",
+              "description": "Try moving the second kick from step 11 to step 10 or 12 to hear how the groove changes.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [
+            {
+              "id": "koala-w1-d3-widget-1",
+              "widgetType": "step-sequencer",
+              "title": "DnB Two-Step (172 BPM)",
+              "props": {
+                "bpm": 172,
+                "presetLabel": "DnB 172 BPM",
+                "tracks": [
+                  { "name": "Kick", "steps": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0] },
+                  { "name": "Snare", "steps": [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0] },
+                  { "name": "Hi-hat", "steps": [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0] }
+                ]
+              }
+            }
+          ],
+          "status": "in_progress"
+        },
+        {
+          "id": "koala-w1-d4",
+          "order": 4,
+          "label": "Day 4",
+          "title": "Live FX Play (Perform)",
+          "estimatedMinutes": 25,
+          "goal": "Perform live Filter, Reverb, Delay, and Stutter transitions on your loop.",
+          "resources": [
+            {
+              "id": "koala-w1-d4-res-1",
+              "title": "TAETRO – Koala Beginner's Tutorial (Performance Page)",
+              "url": "http://www.youtube.com/watch?v=TIUQFMYuaI8",
+              "type": "video",
+              "timestampHint": "24:01"
+            },
+            {
+              "id": "koala-w1-d4-res-2",
+              "title": "How I Perform a House & Techno Set on the Koala Sampler – Waxadisc Music",
+              "url": "http://www.youtube.com/watch?v=JmpCNJCLdiQ",
+              "type": "video"
+            }
+          ],
+          "exercise": "Hit play on your loop and jam for 15 minutes with Filter, Reverb, Delay, and Stutter.",
+          "drills": [
+            {
+              "id": "koala-w1-d4-drill-1",
+              "title": "4-bar filter transition",
+              "description": "Slowly roll down the Low-Pass or High-Pass Filter on bar 4, hold a Stutter or Delay right before bar 1, then release cleanly on the drop.",
+              "origin": "plan",
+              "completed": false
+            },
+            {
+              "id": "koala-w1-d4-drill-2",
+              "title": "Record 30s FX jam capture",
+              "description": "Record a 30-second audio or screen capture of your FX jam to compare with your Week 3 track.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [
+            {
+              "id": "koala-w1-d4-widget-1",
+              "widgetType": "practice-timer",
+              "title": "Live FX Jam Timer",
+              "props": {
+                "durationMinutes": 15,
+                "label": "Perform tab jam"
+              }
+            }
+          ],
+          "status": "pending"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "koala-w1-ms-1",
+          "title": "Opened Koala Sampler and understand the 3 main screens (Sample, Sequence, Perform)",
+          "moduleId": "koala-w1",
+          "completed": true,
+          "completedAt": "2026-12-30T19:30:00.000Z"
+        },
+        {
+          "id": "koala-w1-ms-2",
+          "title": "Built and saved a 4-bar Techno loop (132 BPM, 4/4 kick + offbeat hi-hat)",
+          "moduleId": "koala-w1",
+          "completed": true,
+          "completedAt": "2026-12-31T19:30:00.000Z"
+        },
+        {
+          "id": "koala-w1-ms-3",
+          "title": "Built and saved a 4-bar Drum & Bass loop (172 BPM, two-step kick + snare)",
+          "moduleId": "koala-w1",
+          "completed": false
+        }
+      ],
+      "practiceTargets": [
+        {
+          "id": "koala-w1-pt-1",
+          "title": "Recorded a 30–60 second screen-capture jam playing live FX on your favorite loop",
+          "scope": "module",
+          "moduleId": "koala-w1",
+          "completed": false,
+          "artifacts": []
+        }
+      ],
+      "widgets": []
+    },
+    {
+      "id": "koala-w2",
+      "order": 2,
+      "title": "Week 2: Sampling, Chopping & Basslines",
+      "goal": "Move from simple drums to textures, breakbeats, and basslines.",
+      "summary": "Optional upgrade recommended: Samurai Edition in-app purchase for Auto-Chop, Time-Stretch, Piano Roll, and Ableton export.",
+      "sessions": [
+        {
+          "id": "koala-w2-d1",
+          "order": 1,
+          "label": "Day 1",
+          "title": "Free Sound Sources (Sample Packs)",
+          "estimatedMinutes": 25,
+          "resources": [
+            {
+              "id": "koala-w2-d1-res-1",
+              "title": "Samples From Mars – Free section",
+              "url": "https://samplesfrommars.com/collections/free",
+              "type": "download",
+              "note": "Classic drum machines great for Techno."
+            },
+            {
+              "id": "koala-w2-d1-res-2",
+              "title": "Looperman",
+              "url": "https://www.looperman.com/",
+              "type": "download",
+              "note": "Free drum loops and DnB breakbeats."
+            },
+            {
+              "id": "koala-w2-d1-res-3",
+              "title": "Freesound",
+              "url": "https://freesound.org/",
+              "type": "download",
+              "note": "Atmospheric textures and percussion."
+            }
+          ],
+          "drills": [
+            {
+              "id": "koala-w2-d1-drill-1",
+              "title": "Organize iPad sample folder",
+              "description": "Create a dedicated folder in iPad Files organized by category (Kicks, Snares, Hats, Breaks, Bass, FX) and drag 10 favorite sounds into Koala.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [],
+          "status": "pending"
+        },
+        {
+          "id": "koala-w2-d2",
+          "order": 2,
+          "label": "Day 2",
+          "title": "Chopping Breakbeats (DnB) & Automations (Samurai Edition)",
+          "estimatedMinutes": 40,
+          "resources": [
+            {
+              "id": "koala-w2-d2-res-1",
+              "title": "Tips For Making Drum & Bass Breaks With Koala Sampler – NervousCook$",
+              "url": "http://www.youtube.com/watch?v=I5pLuDl6gnM",
+              "type": "video",
+              "note": "Revisit the chopping workflow."
+            },
+            {
+              "id": "koala-w2-d2-res-2",
+              "title": "Koala Sampler's New Pitch Bend & Perform FX Automation – elf audio",
+              "url": "http://www.youtube.com/watch?v=OSzBvW98WiA",
+              "type": "video"
+            }
+          ],
+          "drills": [
+            {
+              "id": "koala-w2-d2-drill-1",
+              "title": "Chop breakbeat into 8 slices",
+              "description": "Arrange two completely different 2-bar drum patterns from the exact same source audio.",
+              "origin": "plan",
+              "completed": false
+            },
+            {
+              "id": "koala-w2-d2-drill-2",
+              "title": "Automate bar-4 FX sweep",
+              "description": "Automate a subtle Filter sweep or Pitch Bend on the last bar of a 4-bar sequence.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [],
+          "status": "pending"
+        },
+        {
+          "id": "koala-w2-d3",
+          "order": 3,
+          "label": "Day 3",
+          "title": "Bassline & Scale Theory (No Sheet Music Needed)",
+          "estimatedMinutes": 35,
+          "resources": [
+            {
+              "id": "koala-w2-d3-res-1",
+              "title": "Ableton Learning Music – Basslines",
+              "url": "https://learningmusic.ableton.com/make-basslines/make-basslines.html",
+              "type": "interactive"
+            },
+            {
+              "id": "koala-w2-d3-res-2",
+              "title": "Ableton Learning Music – Notes & Scales",
+              "url": "https://learningmusic.ableton.com/notes-and-scales/notes-and-scales.html",
+              "type": "interactive"
+            }
+          ],
+          "exercise": "Use the Piano Roll with just 2–3 nearby notes for a simple, hypnotic bassline.",
+          "drills": [
+            {
+              "id": "koala-w2-d3-drill-1",
+              "title": "Hypnotic 1-note Techno bassline",
+              "description": "Rely only on rhythm (offbeat steps) and filter movement.",
+              "origin": "plan",
+              "completed": false
+            },
+            {
+              "id": "koala-w2-d3-drill-2",
+              "title": "2-note DnB sub/bass pattern",
+              "description": "Leave space for the snare hit on steps 5 and 13.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [],
+          "status": "pending"
+        },
+        {
+          "id": "koala-w2-d4",
+          "order": 4,
+          "label": "Day 4",
+          "title": "Tightening Your Groove (Quantize & Swing)",
+          "estimatedMinutes": 30,
+          "resources": [
+            {
+              "id": "koala-w2-d4-res-1",
+              "title": "TAETRO – Koala Beginner's Tutorial (Sequences / Patterns)",
+              "url": "http://www.youtube.com/watch?v=TIUQFMYuaI8",
+              "type": "video",
+              "timestampHint": "17:18"
+            }
+          ],
+          "drills": [
+            {
+              "id": "koala-w2-d4-drill-1",
+              "title": "Compare unquantized vs ~55% swing",
+              "description": "Record a hi-hat pattern live without quantize, duplicate, apply 100% quantize on the copy, and A/B compare with ~55% swing.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [],
+          "status": "pending"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "koala-w2-ms-1",
+          "title": "Downloaded and imported at least one free sample pack into Koala",
+          "moduleId": "koala-w2",
+          "completed": false
+        },
+        {
+          "id": "koala-w2-ms-2",
+          "title": "Imported a breakbeat and chopped it (Auto-Chop / manual chop) at 172 BPM",
+          "moduleId": "koala-w2",
+          "completed": false
+        },
+        {
+          "id": "koala-w2-ms-3",
+          "title": "Created a simple bassline in the Piano Roll (2–3 notes)",
+          "moduleId": "koala-w2",
+          "completed": false
+        },
+        {
+          "id": "koala-w2-ms-4",
+          "title": "Applied Quantize and Swing to a drum pattern to hear the groove difference",
+          "moduleId": "koala-w2",
+          "completed": false
+        }
+      ],
+      "practiceTargets": [
+        {
+          "id": "koala-w2-pt-1",
+          "title": "Build a 16-bar \"idea sketch\" combining chopped drums + bassline + one atmospheric sample",
+          "scope": "module",
+          "moduleId": "koala-w2",
+          "completed": false,
+          "artifacts": []
+        }
+      ],
+      "widgets": []
+    },
+    {
+      "id": "koala-w3",
+      "order": 3,
+      "title": "Week 3: From Loop to Full Track (Structure & Arrangement)",
+      "goal": "Build a complete 2–3 minute track (Intro -> Build-up -> Drop -> Breakdown -> Outro).",
+      "sessions": [
+        {
+          "id": "koala-w3-d1",
+          "order": 1,
+          "label": "Day 1",
+          "title": "Electronic Track Structure",
+          "estimatedMinutes": 25,
+          "resources": [
+            {
+              "id": "koala-w3-d1-res-1",
+              "title": "Ableton Learning Music – Song Structure",
+              "url": "https://learningmusic.ableton.com/song-structure/song-structure.html",
+              "type": "interactive"
+            }
+          ],
+          "drills": [
+            {
+              "id": "koala-w3-d1-drill-1",
+              "title": "Annotate arrangement timestamps",
+              "description": "Pick one favorite Techno or DnB track and jot down timestamps for Intro, Build-up, Drop, Breakdown, and Outro.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [],
+          "status": "pending"
+        },
+        {
+          "id": "koala-w3-d2-3",
+          "order": 2,
+          "label": "Day 2 & 3",
+          "title": "Duplicating Sequences & Live Recording",
+          "estimatedMinutes": 45,
+          "resources": [
+            {
+              "id": "koala-w3-d2-res-1",
+              "title": "How To Make A Track In 10 Minutes Using Koala Sampler – ZOiD",
+              "url": "http://www.youtube.com/watch?v=HQgi02AWk9g",
+              "type": "video",
+              "durationHint": "~17 min"
+            },
+            {
+              "id": "koala-w3-d2-res-2",
+              "title": "Koala Sampler – Getting Started (iOS) – The Sound Test Room",
+              "url": "http://www.youtube.com/watch?v=R6gsGZSkDHA",
+              "type": "video",
+              "durationHint": "~35 min"
+            }
+          ],
+          "exercise": "Duplicate your favorite loop into 4–5 distinct sequences (Intro, Build-up, Drop, Breakdown, Outro), then record the live performance using Export Audio.",
+          "drills": [
+            {
+              "id": "koala-w3-d2-drill-1",
+              "title": "Add ear-candy transition before drop",
+              "description": "Add a reversed cymbal, noise sweep, or reverb tail right before the Drop sequence.",
+              "origin": "plan",
+              "completed": false
+            },
+            {
+              "id": "koala-w3-d2-drill-2",
+              "title": "Record two live Export Audio takes",
+              "description": "Do two separate live takes and pick the tighter performance.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [],
+          "status": "pending"
+        },
+        {
+          "id": "koala-w3-d4",
+          "order": 3,
+          "label": "Day 4",
+          "title": "Critical Listening",
+          "estimatedMinutes": 30,
+          "resources": [],
+          "exercise": "Listen to your track on different headphones or a small speaker and write down 2 concrete adjustments (e.g., kick volume, muddy bass).",
+          "drills": [
+            {
+              "id": "koala-w3-d4-drill-1",
+              "title": "Re-export and A/B compare",
+              "description": "Fix the 2 mix issues you noted, re-export, and listen side-by-side with v1.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [],
+          "status": "pending"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "koala-w3-ms-1",
+          "title": "Duplicated a loop into 4–5 distinct sequences (Intro, Build-up, Drop, Breakdown, Outro)",
+          "moduleId": "koala-w3",
+          "completed": false
+        },
+        {
+          "id": "koala-w3-ms-2",
+          "title": "Recorded and exported your first complete 2–3 minute track as an audio file",
+          "moduleId": "koala-w3",
+          "completed": false
+        },
+        {
+          "id": "koala-w3-ms-3",
+          "title": "Listened on both headphones and a speaker, noting 2 specific mix fixes",
+          "moduleId": "koala-w3",
+          "completed": false
+        }
+      ],
+      "practiceTargets": [
+        {
+          "id": "koala-w3-pt-1",
+          "title": "Publish or share your first track (SoundCloud, YouTube, Bandcamp, or r/KoalaSampler)",
+          "scope": "module",
+          "moduleId": "koala-w3",
+          "completed": false,
+          "artifacts": []
+        }
+      ],
+      "widgets": []
+    },
+    {
+      "id": "koala-w4",
+      "order": 4,
+      "title": "Week 4: Basic Mixing & Preparing for Laptop (Ableton)",
+      "goal": "Cleaner sound and a smooth bridge to desktop production.",
+      "sessions": [
+        {
+          "id": "koala-w4-d1",
+          "order": 1,
+          "label": "Day 1",
+          "title": "Volume Balancing, Mixer & Busses",
+          "estimatedMinutes": 35,
+          "resources": [
+            {
+              "id": "koala-w4-d1-res-1",
+              "title": "TAETRO – Koala Beginner's Tutorial (Mixer & Busses Explained)",
+              "url": "http://www.youtube.com/watch?v=TIUQFMYuaI8",
+              "type": "video",
+              "timestampHint": "28:17"
+            },
+            {
+              "id": "koala-w4-d1-res-2",
+              "title": "Chopping Samples in Koala with Koala Mixer & Sidechain – BirdBoss",
+              "url": "http://www.youtube.com/watch?v=B_Q5w58dOnc",
+              "type": "video",
+              "durationHint": "~17 min"
+            }
+          ],
+          "drills": [
+            {
+              "id": "koala-w4-d1-drill-1",
+              "title": "Gain-stage from zero",
+              "description": "Pull all faders to zero, bring Kick up first, then Bass, then Snare/Clap, and finally Hats/FX.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [],
+          "status": "pending"
+        },
+        {
+          "id": "koala-w4-d2",
+          "order": 2,
+          "label": "Day 2",
+          "title": "Sidechain (The \"Pumping\" Bass Effect)",
+          "estimatedMinutes": 20,
+          "resources": [
+            {
+              "id": "koala-w4-d2-res-1",
+              "title": "Sidechaining in Koala Sampler – Rooshie",
+              "url": "http://www.youtube.com/watch?v=PKKSgJVbgJA",
+              "type": "video",
+              "durationHint": "41 sec"
+            }
+          ],
+          "drills": [
+            {
+              "id": "koala-w4-d2-drill-1",
+              "title": "Compare aggressive vs subtle sidechain",
+              "description": "Test aggressive sidechain on an atmospheric pad vs subtle sidechain on your bassline.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [],
+          "status": "pending"
+        },
+        {
+          "id": "koala-w4-d3",
+          "order": 3,
+          "label": "Day 3",
+          "title": "Exporting to Ableton Live (.als)",
+          "estimatedMinutes": 40,
+          "resources": [
+            {
+              "id": "koala-w4-d3-res-1",
+              "title": "TAETRO – Koala Beginner's Tutorial (Recording / Exporting)",
+              "url": "http://www.youtube.com/watch?v=TIUQFMYuaI8",
+              "type": "video",
+              "timestampHint": "25:18"
+            },
+            {
+              "id": "koala-w4-d3-res-2",
+              "title": "Ableton Live Trial",
+              "url": "https://www.ableton.com/en/trial/",
+              "type": "tool"
+            }
+          ],
+          "exercise": "Export your project as an Ableton Live Set (.als) and open it on your laptop to inspect your pads in Drum Rack and clips in Session View.",
+          "drills": [
+            {
+              "id": "koala-w4-d3-drill-1",
+              "title": "Add stock EQ Eight or Reverb in Ableton",
+              "description": "Drop one stock EQ Eight or Reverb onto a single drum channel and adjust a parameter.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [],
+          "status": "pending"
+        },
+        {
+          "id": "koala-w4-d4",
+          "order": 4,
+          "label": "Day 4",
+          "title": "Bonus: Sound Synthesis",
+          "estimatedMinutes": 30,
+          "resources": [
+            {
+              "id": "koala-w4-d4-res-1",
+              "title": "Ableton Learning Synths",
+              "url": "https://learningsynths.ableton.com/",
+              "type": "interactive",
+              "note": "Interactive browser guide for filters and oscillators."
+            }
+          ],
+          "drills": [
+            {
+              "id": "koala-w4-d4-drill-1",
+              "title": "Sculpt Techno bass pulse",
+              "description": "In Ableton Learning Synths, tweak only Filter Cutoff, Resonance, and Envelope Decay.",
+              "origin": "plan",
+              "completed": false
+            }
+          ],
+          "widgets": [],
+          "status": "pending"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "koala-w4-ms-1",
+          "title": "Balanced volumes between Kick, Bass, and secondary elements",
+          "moduleId": "koala-w4",
+          "completed": false
+        },
+        {
+          "id": "koala-w4-ms-2",
+          "title": "Tested a sidechain effect on a bassline or pad",
+          "moduleId": "koala-w4",
+          "completed": false
+        },
+        {
+          "id": "koala-w4-ms-3",
+          "title": "Exported a project as .als and opened it in Ableton Live Trial on your laptop",
+          "moduleId": "koala-w4",
+          "completed": false
+        }
+      ],
+      "practiceTargets": [
+        {
+          "id": "koala-w4-pt-1",
+          "title": "Write down your Track #2 concept or decide your next step (iPad synths vs finishing in Ableton Live)",
+          "scope": "module",
+          "moduleId": "koala-w4",
+          "completed": false,
+          "artifacts": []
+        }
+      ],
+      "widgets": []
+    }
+  ],
+  "createdAt": "2026-12-30T00:01:53.000Z",
+  "updatedAt": "2027-01-01T18:00:00.000Z"
+}
