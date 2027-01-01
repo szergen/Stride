@@ -213,3 +213,52 @@ test('runAgentTurn injects skills, executes bounded tool calls, streams deltas, 
 
   await runtime.close();
 });
+
+test('runAgentTurn preserves fc.id, honors agent model when defaultModel is empty, and emits onUsage per round', async () => {
+  const seen = [];
+  const usages = [];
+  const mockModelClient = {
+    async *generateStream(req) {
+      seen.push(structuredClone(req));
+      if (seen.length === 1) {
+        yield {
+          functionCalls: [{ id: 'call-abc-123', name: 'get_course_context', args: {} }],
+          usage: { inputTokens: 50, outputTokens: 10, totalTokens: 60 }
+        };
+        return;
+      }
+      yield { text: 'OK', usage: { inputTokens: 80, outputTokens: 5, totalTokens: 85 } };
+    }
+  };
+
+  const runtime = await createRuntime({
+    agentsDir: path.join(RUNTIME_ROOT, 'agents'),
+    skillsDir: path.join(RUNTIME_ROOT, 'skills'),
+    mcpsConfigPath: path.join(RUNTIME_ROOT, 'mcps', 'mcps.config.json'),
+    defaultModel: '',
+    modelClient: mockModelClient
+  });
+
+  const result = await runAgentTurn({
+    runtime,
+    agentId: 'study-coach',
+    messages: [{ role: 'user', content: 'Hi' }],
+    userTier: 'free',
+    builtinTools: {
+      get_course_context: {
+        description: 'Read context',
+        parameters: { type: 'OBJECT', properties: {} },
+        execute: async () => ({ ok: true })
+      }
+    },
+    onUsage: (u) => usages.push(u)
+  });
+
+  assert.equal(seen[0].model, 'gemini-2.5-flash');
+  assert.equal(seen[1].contents[1].parts[0].functionCall.id, 'call-abc-123');
+  assert.equal(seen[1].contents[2].parts[0].functionResponse.id, 'call-abc-123');
+  assert.equal(usages.length, 2);
+  assert.equal(result.usage.totalTokens, 145);
+
+  await runtime.close();
+});

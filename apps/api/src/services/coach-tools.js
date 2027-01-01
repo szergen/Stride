@@ -77,7 +77,42 @@ export function createCoachBuiltinTools({ db, userId, courseId, onRevision = nul
           patchOps: {
             type: 'ARRAY',
             description: 'Non-destructive patch operations matching @stride/schema PatchOpSchema.',
-            items: { type: 'OBJECT' }
+            items: {
+              type: 'OBJECT',
+              required: ['op'],
+              properties: {
+                op: {
+                  type: 'STRING',
+                  enum: [
+                    'add_drills',
+                    'add_resource',
+                    'insert_session',
+                    'update_upcoming_session',
+                    'reorder_upcoming_sessions',
+                    'add_module',
+                    'add_milestone',
+                    'add_practice_target',
+                    'archive_upcoming_item',
+                    'update_recap'
+                  ]
+                },
+                sessionId: { type: 'STRING' },
+                moduleId: { type: 'STRING' },
+                position: { type: 'INTEGER' },
+                drills: { type: 'ARRAY', items: { type: 'OBJECT', properties: { id: { type: 'STRING' }, title: { type: 'STRING' }, description: { type: 'STRING' }, origin: { type: 'STRING' }, completed: { type: 'BOOLEAN' } } } },
+                resource: { type: 'OBJECT', properties: { id: { type: 'STRING' }, title: { type: 'STRING' }, url: { type: 'STRING' }, type: { type: 'STRING' }, durationHint: { type: 'STRING' }, timestampHint: { type: 'STRING' }, note: { type: 'STRING' } } },
+                session: { type: 'OBJECT', properties: { id: { type: 'STRING' }, order: { type: 'INTEGER' }, label: { type: 'STRING' }, title: { type: 'STRING' }, estimatedMinutes: { type: 'INTEGER' }, goal: { type: 'STRING' }, exercise: { type: 'STRING' }, status: { type: 'STRING' } } },
+                patch: { type: 'OBJECT', properties: { label: { type: 'STRING' }, title: { type: 'STRING' }, estimatedMinutes: { type: 'INTEGER' }, goal: { type: 'STRING' }, exercise: { type: 'STRING' } } },
+                orderedSessionIds: { type: 'ARRAY', items: { type: 'STRING' } },
+                module: { type: 'OBJECT', properties: { id: { type: 'STRING' }, order: { type: 'INTEGER' }, title: { type: 'STRING' }, goal: { type: 'STRING' } } },
+                milestone: { type: 'OBJECT', properties: { id: { type: 'STRING' }, title: { type: 'STRING' }, moduleId: { type: 'STRING' }, completed: { type: 'BOOLEAN' } } },
+                practiceTarget: { type: 'OBJECT', properties: { id: { type: 'STRING' }, title: { type: 'STRING' }, description: { type: 'STRING' }, scope: { type: 'STRING' }, moduleId: { type: 'STRING' }, completed: { type: 'BOOLEAN' } } },
+                itemType: { type: 'STRING', enum: ['session', 'drill', 'milestone', 'practiceTarget'] },
+                itemId: { type: 'STRING' },
+                recapLearned: { type: 'STRING' },
+                recapNext: { type: 'STRING' }
+              }
+            }
           }
         }
       },

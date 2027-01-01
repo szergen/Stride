@@ -28,8 +28,19 @@ function createGeminiModelClient(apiKey) {
 
       for await (const chunk of stream) {
         const meta = chunk.usageMetadata;
+        const parts = chunk.candidates?.[0]?.content?.parts || [];
+        let text = '';
+        if (parts.length > 0) {
+          for (const part of parts) {
+            if (typeof part.text === 'string' && !part.thought) {
+              text += part.text;
+            }
+          }
+        } else if (typeof chunk.text === 'string') {
+          text = chunk.text;
+        }
         yield {
-          text: chunk.text || '',
+          text,
           functionCalls: chunk.functionCalls || [],
           usage: meta
             ? {
@@ -66,7 +77,7 @@ export async function createRuntime({
   skillsDir = path.join(DEFAULT_RUNTIME_ROOT, 'skills'),
   mcpsConfigPath = path.join(DEFAULT_RUNTIME_ROOT, 'mcps', 'mcps.config.json'),
   apiKey = process.env.GEMINI_API_KEY || '',
-  defaultModel = process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  defaultModel = process.env.GEMINI_MODEL || '',
   env = process.env,
   modelClient = null,
   mcpClientFactory = undefined
@@ -91,9 +102,10 @@ export async function createRuntime({
     mcpBridge,
 
     getStatus() {
+      const effectiveModel = defaultModel || agents[0]?.model || 'gemini-2.5-flash';
       return {
         configured: Boolean(resolvedClient),
-        model: defaultModel,
+        model: effectiveModel,
         agents: agents.map((a) => ({
           id: a.id,
           name: a.name,
@@ -134,7 +146,9 @@ export async function runAgentTurn({
   builtinTools = {},
   structuredJson = false,
   onDelta = null,
-  onToolCall = null
+  onToolCall = null,
+  onUsage = null,
+  signal = null
 }) {
   const agent = runtime.agentsMap.get(agentId);
   if (!agent) {
@@ -148,7 +162,7 @@ export async function runAgentTurn({
     throw err;
   }
 
-  const model = runtime.defaultModel || agent.model;
+  const model = runtime.defaultModel || agent.model || 'gemini-2.5-flash';
   const systemInstruction = buildSystemInstruction(agent, runtime.skillsMap);
 
   const allowedBuiltins = new Set(agent.builtinTools || []);
@@ -182,71 +196,87 @@ export async function runAgentTurn({
   const toolEvents = [];
   let fullText = '';
 
-  for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
-    const roundCalls = [];
-    let roundUsage = null;
+  try {
+    for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
+      if (signal?.aborted) break;
+      const roundCalls = [];
+      let roundUsage = null;
 
-    const stream = client.generateStream({
-      model,
-      systemInstruction,
-      contents,
-      tools: structuredJson ? [] : functionDeclarations,
-      responseMimeType: structuredJson ? 'application/json' : undefined
-    });
-
-    for await (const chunk of stream) {
-      if (chunk.text) {
-        fullText += chunk.text;
-        if (onDelta) onDelta(chunk.text);
-      }
-      if (Array.isArray(chunk.functionCalls) && chunk.functionCalls.length > 0) {
-        roundCalls.push(...chunk.functionCalls);
-      }
-      if (chunk.usage) {
-        roundUsage = chunk.usage;
-      }
-    }
-
-    if (roundUsage) {
-      usage.inputTokens += roundUsage.inputTokens || 0;
-      usage.outputTokens += roundUsage.outputTokens || 0;
-      usage.totalTokens += roundUsage.totalTokens || 0;
-    }
-
-    if (roundCalls.length === 0) break;
-
-    contents.push({
-      role: 'model',
-      parts: roundCalls.map((fc) => ({ functionCall: { name: fc.name, args: fc.args || {} } }))
-    });
-
-    const responseParts = [];
-    for (const fc of roundCalls) {
-      const exec = toolExecutors.get(fc.name);
-      let toolResult;
-      if (!exec) {
-        toolResult = { error: `Tool "${fc.name}" is not available to agent "${agent.id}".` };
-      } else {
-        try {
-          toolResult = await exec(fc.args || {});
-        } catch (err) {
-          toolResult = { error: err.message || 'Tool execution failed.' };
-        }
-      }
-
-      const evt = { name: fc.name, args: fc.args || {}, result: toolResult };
-      toolEvents.push(evt);
-      if (onToolCall) onToolCall(evt);
-
-      responseParts.push({
-        functionResponse: {
-          name: fc.name,
-          response: { output: toolResult }
-        }
+      const stream = client.generateStream({
+        model,
+        systemInstruction,
+        contents,
+        tools: structuredJson ? [] : functionDeclarations,
+        responseMimeType: structuredJson ? 'application/json' : undefined
       });
-    }
 
-    contents.push({ role: 'user', parts: responseParts });
+      for await (const chunk of stream) {
+        if (signal?.aborted) break;
+        if (chunk.text) {
+          fullText += chunk.text;
+          if (onDelta) onDelta(chunk.text);
+        }
+        if (Array.isArray(chunk.functionCalls) && chunk.functionCalls.length > 0) {
+          roundCalls.push(...chunk.functionCalls);
+        }
+        if (chunk.usage) {
+          roundUsage = chunk.usage;
+        }
+      }
+
+      if (roundUsage) {
+        usage.inputTokens += roundUsage.inputTokens || 0;
+        usage.outputTokens += roundUsage.outputTokens || 0;
+        usage.totalTokens += roundUsage.totalTokens || 0;
+        if (onUsage) await onUsage(roundUsage);
+      }
+
+      if (signal?.aborted || roundCalls.length === 0) break;
+
+      contents.push({
+        role: 'model',
+        parts: roundCalls.map((fc) => ({
+          functionCall: {
+            ...(fc.id ? { id: fc.id } : {}),
+            name: fc.name,
+            args: fc.args || {}
+          }
+        }))
+      });
+
+      const responseParts = [];
+      for (const fc of roundCalls) {
+        if (signal?.aborted) break;
+        const exec = toolExecutors.get(fc.name);
+        let toolResult;
+        if (!exec) {
+          toolResult = { error: `Tool "${fc.name}" is not available to agent "${agent.id}".` };
+        } else {
+          try {
+            toolResult = await exec(fc.args || {});
+          } catch (err) {
+            toolResult = { error: err.message || 'Tool execution failed.' };
+          }
+        }
+
+        const evt = { name: fc.name, args: fc.args || {}, result: toolResult };
+        toolEvents.push(evt);
+        if (onToolCall) onToolCall(evt);
+
+        responseParts.push({
+          functionResponse: {
+            ...(fc.id ? { id: fc.id } : {}),
+            name: fc.name,
+            response: { output: toolResult }
+          }
+        });
+      }
+
+      contents.push({ role: 'user', parts: responseParts });
+    }
+  } catch (err) {
+    err.usage = { ...usage };
+    throw err;
   }
 
   return { text: fullText, usage, toolEvents };

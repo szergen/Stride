@@ -12,8 +12,16 @@ import {
 } from '../services/agents.js';
 
 export async function agentRoutes(app) {
-  app.get('/api/runtime/status', { preHandler: [app.requireAuth] }, async () => {
-    return app.runtime.getStatus();
+  app.get('/api/runtime/status', { preHandler: [app.requireAuth] }, async (req) => {
+    const status = app.runtime.getStatus();
+    if (req.user.tier === 'owner') return status;
+    return {
+      ...status,
+      mcps: status.mcps.map((srv) => ({
+        ...srv,
+        reason: srv.ownerOnly && srv.status !== 'connected' ? 'Restricted to owner accounts' : srv.status === 'error' ? 'Unavailable' : srv.reason
+      }))
+    };
   });
 
   app.post('/api/courses/generate-preview', { preHandler: [app.requireAuth] }, async (req, reply) => {
@@ -60,11 +68,29 @@ export async function agentRoutes(app) {
 
   app.post('/api/conversations/:conversationId/messages', { preHandler: [app.requireAuth] }, async (req, reply) => {
     let started = false;
+    let clientClosed = false;
+    const abortController = new AbortController();
+
+    const onClose = () => {
+      clientClosed = true;
+      abortController.abort();
+    };
+    req.raw.on('close', onClose);
+
     const emit = (event, data) => {
+      if (clientClosed || reply.raw.destroyed || reply.raw.writableEnded) return;
       if (!started) {
         started = true;
+        const baseHeaders = {};
+        for (const [k, v] of Object.entries(reply.getHeaders())) {
+          const lower = k.toLowerCase();
+          if (v !== undefined && lower !== 'content-length' && lower !== 'content-type') {
+            baseHeaders[k] = v;
+          }
+        }
         reply.hijack();
         reply.raw.writeHead(200, {
+          ...baseHeaders,
           'Content-Type': 'text/event-stream; charset=utf-8',
           'Cache-Control': 'no-cache, no-transform',
           Connection: 'keep-alive',
@@ -74,30 +100,37 @@ export async function agentRoutes(app) {
       reply.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
-    const res = await runConversationMessageStream({
-      db: app.db,
-      runtime: app.runtime,
-      user: req.user,
-      conversationId: req.params.conversationId,
-      content: req.body?.content,
-      sessionId: req.body?.sessionId || null,
-      quotaDefaults: app.config.quotas,
-      emit
-    });
-
-    if (started) {
-      reply.raw.end();
-      return reply;
-    }
-
-    if (!res.ok) {
-      return reply.code(res.status).send({
-        code: res.code,
-        error: res.error,
-        ...(res.quota ? { quota: res.quota } : {})
+    try {
+      const res = await runConversationMessageStream({
+        db: app.db,
+        runtime: app.runtime,
+        user: req.user,
+        conversationId: req.params.conversationId,
+        content: req.body?.content,
+        sessionId: req.body?.sessionId || null,
+        quotaDefaults: app.config.quotas,
+        signal: abortController.signal,
+        emit
       });
+
+      if (started) {
+        return reply;
+      }
+
+      if (!res.ok) {
+        return reply.code(res.status).send({
+          code: res.code,
+          error: res.error,
+          ...(res.quota ? { quota: res.quota } : {})
+        });
+      }
+      return reply.send({ ok: true });
+    } finally {
+      req.raw.off('close', onClose);
+      if (started && !reply.raw.writableEnded && !reply.raw.destroyed) {
+        reply.raw.end();
+      }
     }
-    return reply.send({ ok: true });
   });
 
   app.post('/api/courses/:id/recap/refresh', { preHandler: [app.requireAuth] }, async (req, reply) => {

@@ -126,8 +126,8 @@ export function StudyCoachDrawer({
       const res = await onApplyRevision?.(rev.id);
       if (res?.ok) {
         setReviewRev(null);
-      } else if (res?.status === 409) {
-        setConflictMessage(res.error || 'This plan changed since the patch was proposed.');
+      } else {
+        setConflictMessage(res?.error || 'Could not apply patch.');
       }
     } finally {
       setActionBusy(false);
@@ -216,8 +216,9 @@ export function StudyCoachDrawer({
                 <div key={conv.id} className="inline-flex items-center gap-1 shrink-0">
                   <button
                     type="button"
+                    disabled={streaming}
                     onClick={() => onSelectConversation?.(conv.id)}
-                    className="px-3 rounded-lg text-xs font-semibold border min-h-[44px] lg:min-h-[34px] max-w-[180px] truncate transition-colors"
+                    className="px-3 rounded-lg text-xs font-semibold border min-h-[44px] lg:min-h-[34px] max-w-[180px] truncate transition-colors disabled:opacity-50"
                     style={
                       active
                         ? { background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--primary-ink)' }
@@ -229,8 +230,9 @@ export function StudyCoachDrawer({
                   {active && (
                     <button
                       type="button"
+                      disabled={streaming}
                       onClick={() => onDeleteConversation?.(conv.id)}
-                      className="inline-flex items-center justify-center rounded-md min-h-[44px] min-w-[36px] lg:min-h-[34px] lg:min-w-[30px] hover:bg-[var(--target-bg)]"
+                      className="inline-flex items-center justify-center rounded-md min-h-[44px] min-w-[36px] lg:min-h-[34px] lg:min-w-[30px] hover:bg-[var(--target-bg)] disabled:opacity-50"
                       style={{ color: 'var(--ink-muted)' }}
                       aria-label="Delete conversation"
                       title="Delete thread"

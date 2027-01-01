@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { buildApp } from '../src/app.js';
 import { seedOwner } from '../src/auth/service.js';
+import { usageEvents } from '../src/db/schema.js';
 import { loadKoalaSamplerFixture } from '@stride/schema';
 
 function createTempDb() {
@@ -180,6 +181,11 @@ test('runtime status, plan-architect preview, SSE study-coach chat, patches, rec
           }),
           usage: { inputTokens: 90, outputTokens: 30, totalTokens: 120 }
         };
+        return;
+      }
+
+      if (mode === 'throw-error') {
+        throw new Error('Upstream Gemini timeout');
       }
     }
   };
@@ -267,11 +273,13 @@ test('runtime status, plan-architect preview, SSE study-coach chat, patches, rec
     const sseAdd = await app.inject({
       method: 'POST',
       url: `/api/conversations/${convId}/messages`,
-      headers: { cookie: ownerCookie },
+      headers: { cookie: ownerCookie, origin: 'http://localhost:5173' },
       payload: { content: 'Give me an extra ghost snare drill for Day 3' }
     });
     assert.equal(sseAdd.statusCode, 200);
     assert.match(String(sseAdd.headers['content-type']), /text\/event-stream/);
+    assert.equal(sseAdd.headers['access-control-allow-origin'], 'http://localhost:5173');
+    assert.equal(sseAdd.headers['access-control-allow-credentials'], 'true');
     const addEvents = parseSse(sseAdd.body);
     assert.ok(addEvents.some((e) => e.event === 'delta'));
     const revEvt = addEvents.find((e) => e.event === 'revision');
@@ -309,6 +317,16 @@ test('runtime status, plan-architect preview, SSE study-coach chat, patches, rec
       headers: { cookie: ownerCookie }
     });
     assert.equal(beforeApply.json().course.version, vAfterAdd);
+
+    // Cross-tenant 404 on revision endpoints
+    for (const req of [
+      { method: 'POST', url: `/api/courses/${koala.id}/revisions/${pendingRev.id}/apply` },
+      { method: 'POST', url: `/api/courses/${koala.id}/revisions/${pendingRev.id}/reject` },
+      { method: 'POST', url: `/api/courses/${koala.id}/revisions/${pendingRev.id}/undo-recap` }
+    ]) {
+      const r = await app.inject({ ...req, headers: { cookie: freeCookie } });
+      assert.equal(r.statusCode, 404, `expected 404 for ${req.url}`);
+    }
 
     // Apply pending revision succeeds
     const applyRes = await app.inject({
@@ -370,6 +388,21 @@ test('runtime status, plan-architect preview, SSE study-coach chat, patches, rec
     });
     assert.equal(undoRes.statusCode, 200);
     assert.equal(undoRes.json().course.recapLearned, koala.recapLearned);
+
+    // Upstream Gemini failure during recap refresh returns structured 502 (not 500)
+    mode = 'throw-error';
+    callIndex = 0;
+    const errRecap = await app.inject({
+      method: 'POST',
+      url: `/api/courses/${koala.id}/recap/refresh`,
+      headers: { cookie: ownerCookie }
+    });
+    assert.equal(errRecap.statusCode, 502);
+    assert.equal(errRecap.json().code, 'AI_ERROR');
+
+    // Verify usage_events rows were logged
+    const events = await app.db.select().from(usageEvents);
+    assert.ok(events.length >= 4);
 
     // 8. Free user hits 429 TOKEN_LIMIT_REACHED once monthly budget (250) is consumed
     mode = 'preview';

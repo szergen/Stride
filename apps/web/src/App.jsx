@@ -222,10 +222,17 @@ export default function App() {
       // ignore logout transport error
     }
     setUser(null);
+    setQuota(null);
+    setRuntimeStatus(null);
     setCourses([]);
     setActiveCourse(null);
     setActiveCourseId(null);
     setJournalEntries([]);
+    setRevisions([]);
+    setConversations([]);
+    setActiveConversationId(null);
+    setChatMessages([]);
+    setCoachOpen(false);
     setActiveView('plan');
   };
 
@@ -539,8 +546,9 @@ export default function App() {
       convId = created.id;
     }
 
+    const tempId = `tmp-${Date.now()}`;
     const tempUserMsg = {
-      id: `tmp-${Date.now()}`,
+      id: tempId,
       conversationId: convId,
       role: 'user',
       content: text,
@@ -552,16 +560,24 @@ export default function App() {
     setStreamingTools([]);
 
     let accText = '';
+    let streamStarted = false;
     try {
       await api.streamConversationMessage(
         convId,
         { content: text, sessionId: activeSessionId || undefined },
         {
           onEvent: (event, data) => {
-            if (event === 'delta' && data?.text) {
+            if (event === 'start' && data?.userMessageId) {
+              streamStarted = true;
+              setChatMessages((prev) =>
+                prev.map((m) => (m.id === tempId ? { ...m, id: data.userMessageId } : m))
+              );
+            } else if (event === 'delta' && data?.text) {
+              streamStarted = true;
               accText += data.text;
               setStreamingText(accText);
             } else if (event === 'tool') {
+              streamStarted = true;
               setStreamingTools((prev) => [...prev, data]);
             } else if (event === 'revision' && data) {
               setRevisions((prev) => [data, ...prev.filter((r) => r.id !== data.id)]);
@@ -584,6 +600,9 @@ export default function App() {
         }
       );
     } catch (err) {
+      if (!streamStarted) {
+        setChatMessages((prev) => prev.filter((m) => m.id !== tempId));
+      }
       notify(err.message || 'Could not send message.');
     } finally {
       setStreaming(false);
@@ -602,6 +621,9 @@ export default function App() {
     try {
       const res = await api.refreshRecap(activeCourse.id);
       setActiveCourse(res.course);
+      setCourses((prev) =>
+        prev.map((c) => (c.id === res.course.id ? summarizeCourseClient(res.course) : c))
+      );
       setRevisions((prev) => [res.revision, ...prev]);
       api.quota().then((q) => setQuota(q.quota || q)).catch(() => {});
       notify('Living Recap refreshed.');
@@ -645,6 +667,9 @@ export default function App() {
     try {
       const res = await api.undoRecapRevision(activeCourse.id, revisionId);
       setActiveCourse(res.course);
+      setCourses((prev) =>
+        prev.map((c) => (c.id === res.course.id ? summarizeCourseClient(res.course) : c))
+      );
       setRevisions((prev) => [res.revision, ...prev]);
       notify('Previous recap restored.');
     } catch (err) {

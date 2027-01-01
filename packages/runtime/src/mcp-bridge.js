@@ -27,10 +27,16 @@ async function defaultClientFactory(server, env) {
       throw new Error(`MCP server "${server.id}" requires "command" for stdio transport.`);
     }
     const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
+    // Only forward standard runtime vars + server.requiredEnv (never leak app secrets)
+    const allowedEnvKeys = ['PATH', 'HOME', 'TMPDIR', 'TEMP', 'TMP', 'NODE_ENV', 'USER', 'SHELL', ...server.requiredEnv];
+    const safeEnv = {};
+    for (const key of allowedEnvKeys) {
+      if (env && env[key] !== undefined) safeEnv[key] = env[key];
+    }
     transport = new StdioClientTransport({
       command: server.command,
       args: server.args,
-      env
+      env: safeEnv
     });
   } else {
     if (!server.url) {

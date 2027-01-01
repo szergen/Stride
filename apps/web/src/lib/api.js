@@ -106,7 +106,8 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-      credentials: 'include'
+      credentials: 'include',
+      ...(handlers.signal ? { signal: handlers.signal } : {})
     });
 
     const contentType = res.headers.get('content-type') || '';
@@ -115,36 +116,44 @@ export const api = {
       throw new ApiError(res.status, errData.code || 'REQUEST_FAILED', errData.error || 'Request failed.', errData);
     }
 
+    const dispatchBlock = (block) => {
+      const lines = block.trim().split('\n');
+      if (lines.length === 0 || !lines[0]) return;
+      let event = 'message';
+      let dataStr = '';
+      for (const line of lines) {
+        if (line.startsWith('event:')) event = line.slice(6).trim();
+        if (line.startsWith('data:')) dataStr += line.slice(5).trim();
+      }
+      if (!dataStr) return;
+      let parsed = dataStr;
+      try {
+        parsed = JSON.parse(dataStr);
+      } catch {
+        // keep raw string
+      }
+      handlers.onEvent?.(event, parsed);
+    };
+
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
 
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
 
-      const blocks = buffer.split('\n\n');
-      buffer = blocks.pop() || '';
-
-      for (const block of blocks) {
-        const lines = block.trim().split('\n');
-        if (lines.length === 0 || !lines[0]) continue;
-        let event = 'message';
-        let dataStr = '';
-        for (const line of lines) {
-          if (line.startsWith('event:')) event = line.slice(6).trim();
-          if (line.startsWith('data:')) dataStr += line.slice(5).trim();
-        }
-        if (!dataStr) continue;
-        let parsed = dataStr;
-        try {
-          parsed = JSON.parse(dataStr);
-        } catch {
-          // keep raw string
-        }
-        handlers.onEvent?.(event, parsed);
+        const blocks = buffer.split('\n\n');
+        buffer = blocks.pop() || '';
+        for (const block of blocks) dispatchBlock(block);
       }
+
+      buffer += decoder.decode().replace(/\r\n/g, '\n');
+      if (buffer.trim()) dispatchBlock(buffer);
+    } finally {
+      reader.releaseLock();
     }
   },
 

@@ -56,7 +56,7 @@ export async function buildApp(options = {}) {
     options.runtime ||
     (await createRuntime({
       apiKey: options.geminiApiKey ?? process.env.GEMINI_API_KEY ?? '',
-      defaultModel: options.geminiModel ?? process.env.GEMINI_MODEL ?? 'gemini-2.5-flash',
+      defaultModel: options.geminiModel ?? process.env.GEMINI_MODEL ?? '',
       modelClient: options.modelClient || null
     }));
 

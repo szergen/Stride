@@ -238,6 +238,7 @@ export async function runConversationMessageStream({
   content,
   sessionId = null,
   quotaDefaults = {},
+  signal = null,
   emit
 }) {
   const [conv] = await db
@@ -310,6 +311,7 @@ export async function runConversationMessageStream({
 
   emit('start', { conversationId, userMessageId: userMsgRow.id });
 
+  let recordedTokens = 0;
   try {
     const turn = await runAgentTurn({
       runtime,
@@ -317,16 +319,28 @@ export async function runConversationMessageStream({
       messages: contextMessages,
       userTier: user.tier,
       builtinTools,
+      signal,
       onDelta: (chunk) => emit('delta', { text: chunk }),
-      onToolCall: (evt) => emit('tool', { name: evt.name, ok: evt.result?.ok !== false })
+      onToolCall: (evt) => emit('tool', { name: evt.name, ok: evt.result?.ok !== false }),
+      onUsage: async (roundUsage) => {
+        recordedTokens += roundUsage.totalTokens || 0;
+        await recordTokenUsage(db, {
+          userId: user.id,
+          courseId: conv.courseId,
+          agentId: 'study-coach',
+          ...roundUsage
+        });
+      }
     });
 
-    await recordTokenUsage(db, {
-      userId: user.id,
-      courseId: conv.courseId,
-      agentId: 'study-coach',
-      ...turn.usage
-    });
+    if (recordedTokens === 0 && turn.usage.totalTokens > 0) {
+      await recordTokenUsage(db, {
+        userId: user.id,
+        courseId: conv.courseId,
+        agentId: 'study-coach',
+        ...turn.usage
+      });
+    }
 
     const assistantTime = new Date().toISOString();
     const assistantMsgRow = {
@@ -397,18 +411,36 @@ export async function refreshCourseRecap(db, runtime, user, courseId, quotaDefau
     recentJournal: jRows.map((e) => ({ title: e.title, body: e.body, tags: JSON.parse(e.tagsJson || '[]') }))
   };
 
-  const turn = await runAgentTurn({
-    runtime,
-    agentId: 'study-coach',
-    messages: [
-      {
-        role: 'user',
-        content: `Write a crisp Living Recap as JSON ONLY: {"recapLearned": "1-2 sentences", "recapNext": "1-2 sentences"}.\nCourse state:\n${JSON.stringify(summaryInput)}`
-      }
-    ],
-    userTier: user.tier,
-    structuredJson: true
-  });
+  let turn;
+  try {
+    turn = await runAgentTurn({
+      runtime,
+      agentId: 'study-coach',
+      messages: [
+        {
+          role: 'user',
+          content: `Write a crisp Living Recap as JSON ONLY: {"recapLearned": "1-2 sentences", "recapNext": "1-2 sentences"}.\nCourse state:\n${JSON.stringify(summaryInput)}`
+        }
+      ],
+      userTier: user.tier,
+      structuredJson: true
+    });
+  } catch (err) {
+    if (err?.usage?.totalTokens > 0) {
+      await recordTokenUsage(db, {
+        userId: user.id,
+        courseId,
+        agentId: 'study-coach',
+        ...err.usage
+      });
+    }
+    return {
+      ok: false,
+      status: err.code === 'AI_NOT_CONFIGURED' ? 503 : 502,
+      code: err.code || 'AI_ERROR',
+      error: err.message || 'Recap refresh failed.'
+    };
+  }
 
   await recordTokenUsage(db, {
     userId: user.id,
@@ -520,17 +552,28 @@ export async function applyPendingRevision(db, userId, courseId, revisionId) {
       return { ok: false, status: 409, code: 'STALE_VERSION', error: 'Course changed concurrently.' };
     }
 
+    const updatedRevRows = await tx
+      .update(planRevisions)
+      .set({ newVersion: result.course.version, status: 'applied' })
+      .where(and(eq(planRevisions.id, revisionId), eq(planRevisions.status, 'pending_approval')))
+      .returning();
+    if (!updatedRevRows || updatedRevRows.length === 0) {
+      const err = new Error('Revision is no longer pending approval.');
+      err.code = 'REVISION_NOT_PENDING';
+      throw err;
+    }
+
     const updatedRev = {
       ...rowToRevision(revRow),
       newVersion: result.course.version,
       status: 'applied'
     };
-    await tx
-      .update(planRevisions)
-      .set({ newVersion: result.course.version, status: 'applied' })
-      .where(eq(planRevisions.id, revisionId));
-
     return { ok: true, course: result.course, revision: updatedRev };
+  }).catch((err) => {
+    if (err?.code === 'REVISION_NOT_PENDING') {
+      return { ok: false, status: 409, code: 'REVISION_NOT_PENDING', error: err.message };
+    }
+    throw err;
   });
 }
 
