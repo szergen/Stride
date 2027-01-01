@@ -1,4 +1,5 @@
 import { AlertCircle, Puzzle } from 'lucide-react';
+import './registerBuiltins.js';
 import { defaultWidgetRegistry, resolveWidgetConfig } from './widgetRegistry.js';
 
 export function WidgetRenderer({ config, registry = defaultWidgetRegistry }) {

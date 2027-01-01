@@ -88,13 +88,14 @@ export function resolveWidgetConfig(config, registry = defaultWidgetRegistry) {
   };
 }
 
-// Auto-discover drop-in widgets under ./<name>/index.jsx when bundled by Vite.
-if (typeof import.meta.glob === 'function') {
-  const discovered = import.meta.glob('./*/index.jsx', { eager: true });
-  for (const mod of Object.values(discovered)) {
+export function registerWidgetsFromModules(modulesMap, registry = defaultWidgetRegistry) {
+  const registered = [];
+  for (const mod of Object.values(modulesMap || {})) {
     const def = mod?.default || mod?.widget;
-    if (def && def.type && def.Component) {
-      registerWidget(def);
+    if (def && typeof def.type === 'string' && def.type.trim() && typeof def.Component === 'function') {
+      registry.register(def);
+      registered.push(def.type.trim());
     }
   }
+  return registered;
 }

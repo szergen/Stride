@@ -7,6 +7,7 @@ import {
 } from '@stride/schema';
 import {
   createWidgetRegistry,
+  registerWidgetsFromModules,
   resolveWidgetConfig
 } from '../src/widgets/widgetRegistry.js';
 
@@ -130,4 +131,29 @@ test('createWidgetRegistry enforces required definition fields and lists registe
   assert.ok(registry.get('step-sequencer'));
   assert.equal(registry.get('nonexistent'), null);
   assert.throws(() => registry.register({ type: '', Component: () => null }), /valid widget/i);
+});
+
+test('registerWidgetsFromModules registers valid default/named widget exports and ignores invalid entries', () => {
+  const registry = createWidgetRegistry();
+  const Dummy = () => null;
+  const registered = registerWidgetsFromModules(
+    {
+      './step-sequencer/index.jsx': {
+        default: { type: 'step-sequencer', label: 'Step Sequencer', propsSchema: StepSequencerPropsSchema, Component: Dummy }
+      },
+      './practice-timer/index.jsx': {
+        widget: { type: 'practice-timer', label: 'Practice Timer', propsSchema: PracticeTimerPropsSchema, Component: Dummy }
+      },
+      './ignored/index.jsx': {
+        default: { notAWidget: true }
+      },
+      './empty/index.jsx': null
+    },
+    registry
+  );
+  assert.deepEqual(registered, ['step-sequencer', 'practice-timer']);
+  assert.equal(registry.list().length, 2);
+  assert.ok(registry.get('step-sequencer'));
+  assert.ok(registry.get('practice-timer'));
+  assert.equal(registry.get('ignored'), null);
 });

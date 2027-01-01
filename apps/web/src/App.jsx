@@ -120,7 +120,9 @@ export default function App() {
         setActiveCourse(fixture);
         setJournalEntries(DEMO_JOURNAL);
         setActiveSessionId(findActiveSessionEntry(fixture)?.session.id || null);
-        setActiveView('plan');
+        const requestedView = new URLSearchParams(window.location.search).get('view');
+        const allowedViews = ['plan', 'session', 'references', 'journal', 'courses'];
+        setActiveView(allowedViews.includes(requestedView) ? requestedView : 'plan');
         setChecking(false);
       });
       return;
