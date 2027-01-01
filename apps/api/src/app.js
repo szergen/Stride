@@ -1,11 +1,13 @@
 import Fastify from 'fastify';
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
+import { createRuntime } from '@stride/runtime';
 import { createDb, initDb } from './db/client.js';
 import { resolveSession } from './auth/service.js';
 import { authRoutes, SESSION_COOKIE_NAME } from './routes/auth.js';
 import { courseRoutes } from './routes/courses.js';
 import { journalRoutes } from './routes/journal.js';
+import { agentRoutes } from './routes/agents.js';
 
 function parseQuotaInt(raw, fallback, name) {
   if (raw === undefined || raw === null) return fallback;
@@ -50,9 +52,18 @@ export async function buildApp(options = {}) {
   const { client, db } = createDb(databaseUrl, databaseAuthToken);
   await initDb(client);
 
+  const runtime =
+    options.runtime ||
+    (await createRuntime({
+      apiKey: options.geminiApiKey ?? process.env.GEMINI_API_KEY ?? '',
+      defaultModel: options.geminiModel ?? process.env.GEMINI_MODEL ?? 'gemini-2.5-flash',
+      modelClient: options.modelClient || null
+    }));
+
   const app = Fastify({ logger: options.logger ?? false });
   app.decorate('dbClient', client);
   app.decorate('db', db);
+  app.decorate('runtime', runtime);
   app.decorate('config', {
     nodeEnv,
     quotas: { freeMaxCourses, freeMonthlyTokens }
@@ -86,8 +97,10 @@ export async function buildApp(options = {}) {
   await app.register(authRoutes);
   await app.register(courseRoutes);
   await app.register(journalRoutes);
+  await app.register(agentRoutes);
 
   app.addHook('onClose', async () => {
+    await runtime.close();
     client.close();
   });
 
