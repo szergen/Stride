@@ -41,7 +41,7 @@ Hosted multi-user responsive web app (PWA-installable on iPad Home Screen alongs
 ## Evidence on Hand
 
 - Approved design specification: `docs/specs/2027-01-01-stride-design.md`.
-- Real first case study (to be committed under `packages/schema/fixtures/`): *Music Production Learning Plan – Koala Sampler (iPad)* — 4 weeks, 4 overarching practice targets, 16 daily sessions with YouTube/Ableton Learning Music/App Store/sample-pack links, timestamp hints (e.g., `24:01`), hands-on exercises, extra drills, weekly mini-milestones & practice targets, and 132 BPM Techno / 172 BPM DnB drum patterns.
+- Real first case study (committed under `packages/schema/fixtures/`): *Music Production Learning Plan – Koala Sampler (iPad)* — 4 weeks, 4 overarching practice targets, 15 sessions (Week 3 combines Day 2 & 3) with YouTube/Ableton Learning Music/App Store/sample-pack links, timestamp hints (e.g., `24:01`), hands-on exercises, extra drills, weekly mini-milestones & practice targets, and 132 BPM Techno / 172 BPM DnB drum patterns.
 - Absences not to fabricate: No user testimonials, paid plan pricing or checkout copy, customer logos, or usage benchmarks.
 
 ## Product Principles

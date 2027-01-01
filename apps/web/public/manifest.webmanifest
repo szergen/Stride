@@ -1,0 +1,17 @@
+{
+  "name": "Stride — Adaptive Learning Dashboard",
+  "short_name": "Stride",
+  "description": "Turn natural-language learning plans into living dashboards with Instant Resume, Living Recaps, Proof Shelf, and domain widgets.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#102347",
+  "theme_color": "#102347",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

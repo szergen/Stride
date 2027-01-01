@@ -1,0 +1,19 @@
+{
+  "name": "@stride/api",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed:owner": "node src/cli/seed-owner.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^9.4.0",
+    "@fastify/cors": "^9.0.1",
+    "@libsql/client": "^0.14.0",
+    "@stride/schema": "*",
+    "drizzle-orm": "^0.36.0",
+    "fastify": "^4.29.0"
+  }
+}

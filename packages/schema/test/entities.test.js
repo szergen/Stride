@@ -227,3 +227,20 @@ test('validates JournalEntry, Artifact, Conversation, and ChatMessage entities',
   });
   assert.equal(msg.role, 'assistant');
 });
+
+test('rejects non-http(s) URLs in resources and artifacts to prevent stored XSS', () => {
+  const badCourse = makeMinimalCourse();
+  badCourse.modules[0].sessions[0].resources[0].url = 'javascript:alert(1)';
+  assert.throws(() => validateCourse(badCourse), /http/i);
+
+  badCourse.modules[0].sessions[0].resources[0].url = 'data:text/html,<script>alert(1)</script>';
+  assert.throws(() => validateCourse(badCourse), /http/i);
+
+  assert.throws(() => ArtifactSchema.parse({
+    id: 'art-xss',
+    practiceTargetId: 'target-course-1',
+    title: 'Bad link',
+    url: 'javascript:alert(1)',
+    createdAt: '2027-01-01T18:10:00.000Z'
+  }), /http/i);
+});

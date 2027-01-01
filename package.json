@@ -10,6 +10,11 @@
     "node": ">=18.15.0"
   },
   "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:api": "npm run dev --workspace=@stride/api",
+    "dev:web": "npm run dev --workspace=@stride/web",
+    "build": "npm run build --workspace=@stride/web",
+    "seed:owner": "npm run seed:owner --workspace=@stride/api",
     "test": "npm test --workspaces --if-present"
   }
 }
