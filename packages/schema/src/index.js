@@ -28,3 +28,10 @@ export {
   PlanRevisionSchema,
   validateCourse
 } from './entities.js';
+
+export {
+  PatchOpSchema,
+  PlanPatchInputSchema,
+  classifyPatchConfirmation,
+  applyPlanPatch
+} from './patch.js';
