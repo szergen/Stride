@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Cpu,
   FolderKanban,
   KeyRound,
   Link2,
@@ -19,6 +20,7 @@ export function AppShell({
   coursesCount,
   journalCount,
   activeView,
+  pendingRevisionsCount = 0,
   onNavigate,
   onOpenCatalog,
   onOpenCoach,
@@ -131,9 +133,9 @@ export function AppShell({
               <MessageSquare size={17} strokeWidth={1.75} aria-hidden="true" />
               <span>Study Coach</span>
             </span>
-            <span className="text-[11px] mono" style={{ color: 'var(--rail-muted)' }}>
-              Soon
-            </span>
+            {pendingRevisionsCount > 0 && (
+              <span className="w-2 h-2 rounded-full bg-amber-400" aria-label={`${pendingRevisionsCount} pending patches`} />
+            )}
           </button>
 
           <button
@@ -165,6 +167,24 @@ export function AppShell({
               <span className="flex items-center gap-2.5">
                 <Puzzle size={17} strokeWidth={1.75} aria-hidden="true" />
                 <span>Widget Catalog</span>
+              </span>
+            </button>
+          )}
+
+          {!demoMode && (
+            <button
+              type="button"
+              onClick={() => onNavigate('plugins')}
+              className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm text-left mb-0.5 min-h-[40px] transition-colors"
+              style={{
+                background: activeView === 'plugins' ? 'var(--rail-active)' : 'transparent',
+                fontWeight: activeView === 'plugins' ? 600 : 500,
+                color: 'var(--rail-ink)'
+              }}
+            >
+              <span className="flex items-center gap-2.5">
+                <Cpu size={17} strokeWidth={1.75} aria-hidden="true" />
+                <span>Plugins &amp; AI</span>
               </span>
             </button>
           )}
@@ -201,7 +221,11 @@ export function AppShell({
           >
             <div className="text-[13px] font-semibold mb-0.5">Study Coach · Gemini</div>
             <div className="text-xs leading-snug" style={{ color: 'var(--rail-muted)' }}>
-              {demoMode ? 'Preview workspace (sample course)' : 'Adaptive coach preview'}
+              {demoMode
+                ? 'Preview workspace (sample course)'
+                : pendingRevisionsCount > 0
+                  ? `${pendingRevisionsCount} pending plan ${pendingRevisionsCount === 1 ? 'patch' : 'patches'}`
+                  : 'Ask questions or adapt upcoming stops'}
             </div>
           </button>
 
@@ -250,21 +274,7 @@ export function AppShell({
               </span>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
-              {onOpenCatalog && (
-            <button
-              type="button"
-              onClick={onOpenCatalog}
-              className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-left mb-0.5 min-h-[40px] transition-colors"
-              style={{ color: 'var(--rail-ink)' }}
-            >
-              <span className="flex items-center gap-2.5">
-                <Puzzle size={17} strokeWidth={1.75} aria-hidden="true" />
-                <span>Widget Catalog</span>
-              </span>
-            </button>
-          )}
-
-          {isOwner && !demoMode && (
+              {isOwner && !demoMode && (
                 <button
                   type="button"
                   onClick={() => onNavigate('invites')}
@@ -305,9 +315,11 @@ export function AppShell({
                   ? 'All Courses'
                   : activeView === 'invites'
                     ? 'Invite Codes'
-                    : course?.title || 'Stride Workspace'}
+                    : activeView === 'plugins'
+                      ? 'Plugins & AI Runtime'
+                      : course?.title || 'Stride Workspace'}
               </div>
-              {course && activeView !== 'courses' && activeView !== 'invites' && stats && (
+              {course && !['courses', 'invites', 'plugins'].includes(activeView) && stats && (
                 <div className="text-[12.5px] mono truncate" style={{ color: 'var(--ink-muted)' }}>
                   {stats.totalModules} {stats.totalModules === 1 ? 'Module' : 'Modules'} · {stats.totalSessions} Sessions ·{' '}
                   {stats.progressPct}% complete · Plan v{course.version}
@@ -317,6 +329,16 @@ export function AppShell({
           </div>
 
           <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+            {pendingRevisionsCount > 0 && (
+              <button
+                type="button"
+                onClick={onOpenCoach}
+                className="pill-active inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold min-h-[36px]"
+              >
+                <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" />
+                <span>Review Coach patch</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onToggleTheme}
@@ -390,13 +412,23 @@ export function AppShell({
             <button
               type="button"
               onClick={onOpenCatalog}
-              className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-left mb-0.5 min-h-[40px] transition-colors"
-              style={{ color: 'var(--rail-ink)' }}
+              className="px-3.5 py-3 text-[13.5px] font-semibold whitespace-nowrap min-h-[44px] border-b-2 transition-colors"
+              style={{ color: 'var(--ink-muted)', borderBottomColor: 'transparent' }}
             >
-              <span className="flex items-center gap-2.5">
-                <Puzzle size={17} strokeWidth={1.75} aria-hidden="true" />
-                <span>Widget Catalog</span>
-              </span>
+              Widgets
+            </button>
+          )}
+          {!demoMode && (
+            <button
+              type="button"
+              onClick={() => onNavigate('plugins')}
+              className="px-3.5 py-3 text-[13.5px] font-semibold whitespace-nowrap min-h-[44px] border-b-2 transition-colors"
+              style={{
+                color: activeView === 'plugins' ? 'var(--ink)' : 'var(--ink-muted)',
+                borderBottomColor: activeView === 'plugins' ? 'var(--active-dot)' : 'transparent'
+              }}
+            >
+              Plugins
             </button>
           )}
 

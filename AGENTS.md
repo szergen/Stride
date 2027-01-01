@@ -62,10 +62,13 @@ Stride/
   - Docs: [docs/architecture/schema-and-patch-contract.md](docs/architecture/schema-and-patch-contract.md)
   - Manual test plan: [docs/testing/milestone-1-manual-test.md](docs/testing/milestone-1-manual-test.md)
   - Exports: `validateCourse`, all Zod entity schemas, `PatchOpSchema`, `PlanPatchInputSchema`, `classifyPatchConfirmation`, `applyPlanPatch`, `loadKoalaSamplerFixture`.
-- **Skill Loader & `stride-learning-plan` Skill (`@stride/runtime`):**
-  - Skill: [packages/runtime/skills/stride-learning-plan/SKILL.md](packages/runtime/skills/stride-learning-plan/SKILL.md)
-  - Loader exports: `parseSkillMarkdown`, `discoverSkills`.
-  - Use `stride-learning-plan` whenever generating or converting natural-language learning plans for Stride.
+- **Modular Plugin Runtime & Agents (`@stride/runtime`) — Milestone 3:**
+  - Docs: [docs/architecture/agent-plugin-runtime.md](docs/architecture/agent-plugin-runtime.md)
+  - Manual test plan: [docs/testing/milestone-3-manual-test.md](docs/testing/milestone-3-manual-test.md)
+  - Exports: `parseSkillMarkdown`, `discoverSkills`, `AgentManifestSchema`, `discoverAgents`, `createMcpBridge`, `createRuntime`, `runAgentTurn`.
+  - Built-in agents: `plan-architect` (`packages/runtime/agents/plan-architect/`) and `study-coach` (`packages/runtime/agents/study-coach/`).
+  - MCP config: [packages/runtime/mcps/mcps.config.json](packages/runtime/mcps/mcps.config.json) (`gdrive` disabled by default, `ownerOnly: true`).
+  - Frontend AI UI: `StudyCoachDrawer.jsx` (multi-thread SSE chat + Radix `Dialog` patch review modal), `PluginsPanel.jsx`, `CourseLibrary.jsx` Plan Architect generator/Markdown import, and `CourseHome.jsx` Living Recap Refresh/Undo.
 - **Core API (`@stride/api`) — Milestone 2:**
   - Docs: [docs/architecture/api-and-widgets.md](docs/architecture/api-and-widgets.md)
   - Single SQLite/libSQL dialect (`drizzle-orm/libsql`), 10 tables, `scrypt` + SHA-256 cookie sessions, invite-only registration (`403` on invalid/expired/exhausted codes), strict tenant isolation (`404`), free-tier course cap (`402`), optimistic locking on `PUT /api/courses/:id/plan` (`409` + `plan_revisions`), session wrap-up, proof artifacts, Markdown/JSON export, and Journal CRUD.

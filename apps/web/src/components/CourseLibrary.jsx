@@ -1,24 +1,38 @@
 import { useState } from 'react';
-import { Download, FolderOpen, Plus, Sparkles, Trash2, Upload } from 'lucide-react';
+import { Bot, Download, FolderOpen, Plus, Sparkles, Trash2, Upload } from 'lucide-react';
 import { validateCourse } from '@stride/schema';
 import { deriveCourseStats } from '../lib/route-helpers.js';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/Accordion.jsx';
+import { Button } from './ui/Button.jsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/Tabs.jsx';
 
 export function CourseLibrary({
   courses,
   activeCourseId,
   quota,
+  aiConfigured = false,
   errorMessage,
   busy,
   onSelectCourse,
   onSeedKoala,
   onCreateCourse,
   onImportJson,
+  onGeneratePreview,
   onExportCourse,
   onDeleteCourse
 }) {
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [showAi, setShowAi] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+
+  const [aiMode, setAiMode] = useState('goal');
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [aiDomain, setAiDomain] = useState('');
+  const [aiMarkdown, setAiMarkdown] = useState('');
+  const [aiPreview, setAiPreview] = useState(null);
+  const [aiError, setAiError] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
 
   const [title, setTitle] = useState('');
   const [domain, setDomain] = useState('general');
@@ -90,6 +104,47 @@ export function CourseLibrary({
     reader.readAsText(file);
   };
 
+  const handleAiFilePick = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setAiMarkdown(String(reader.result || ''));
+    reader.readAsText(file);
+  };
+
+  const handleGenerateAi = async () => {
+    if (!onGeneratePreview) return;
+    setAiError('');
+    setAiPreview(null);
+    setAiBusy(true);
+    try {
+      const res = await onGeneratePreview({
+        prompt: aiMode === 'goal' ? aiPrompt.trim() : '',
+        markdown: aiMode === 'markdown' ? aiMarkdown.trim() : '',
+        domainHint: aiDomain.trim()
+      });
+      if (res?.ok && res.previewCourse) {
+        setAiPreview(res.previewCourse);
+      } else {
+        setAiError(res?.error || 'Could not generate course preview.');
+      }
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  const handleSaveAiPreview = async () => {
+    if (!aiPreview) return;
+    const ok = await onImportJson(aiPreview);
+    if (ok !== false) {
+      setAiPreview(null);
+      setAiPrompt('');
+      setAiMarkdown('');
+      setAiDomain('');
+      setShowAi(false);
+    }
+  };
+
   const isFree = quota && quota.tier !== 'owner';
   const atCap = isFree && quota.maxCourses !== null && quota.coursesUsed >= quota.maxCourses;
 
@@ -143,6 +198,7 @@ export function CourseLibrary({
             onClick={() => {
               setShowCreate((v) => !v);
               setShowImport(false);
+              setShowAi(false);
             }}
             className="btn-secondary inline-flex items-center gap-2 px-4 text-sm min-h-[44px]"
           >
@@ -155,13 +211,132 @@ export function CourseLibrary({
             onClick={() => {
               setShowImport((v) => !v);
               setShowCreate(false);
+              setShowAi(false);
             }}
             className="btn-secondary inline-flex items-center gap-2 px-4 text-sm min-h-[44px]"
           >
             <Upload size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>Import Stride JSON</span>
           </button>
+          {onGeneratePreview && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setShowAi((v) => !v);
+                setShowCreate(false);
+                setShowImport(false);
+              }}
+              className="btn-secondary inline-flex items-center gap-2 px-4 text-sm min-h-[44px]"
+            >
+              <Bot size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>Generate / Import with AI</span>
+            </button>
+          )}
         </div>
+
+        {showAi && (
+          <div className="mt-5 pt-5 border-t flex flex-col gap-4" style={{ borderColor: 'var(--border)' }}>
+            {!aiConfigured && (
+              <div className="pill-active rounded-lg px-3.5 py-2.5 text-xs font-medium">
+                Set <code className="mono">GEMINI_API_KEY</code> in <code className="mono">.env</code> and restart the API to enable Plan Architect generation.
+              </div>
+            )}
+
+            <Tabs value={aiMode} onValueChange={setAiMode}>
+              <TabsList aria-label="AI creation mode">
+                <TabsTrigger value="goal">Describe a goal</TabsTrigger>
+                <TabsTrigger value="markdown">Import Markdown / Notes</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="goal" className="flex flex-col gap-3">
+                <input
+                  className="field"
+                  placeholder="Optional domain (e.g., music-production, embedded-hardware, language)"
+                  value={aiDomain}
+                  onChange={(e) => setAiDomain(e.target.value)}
+                />
+                <textarea
+                  className="field min-h-[100px]"
+                  placeholder="Describe what you want to learn, your current level, and weekly time budget..."
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                />
+              </TabsContent>
+
+              <TabsContent value="markdown" className="flex flex-col gap-3">
+                <div className="flex justify-end">
+                  <label className="btn-secondary px-3 text-xs inline-flex items-center gap-1.5 min-h-[38px] cursor-pointer">
+                    <Upload size={14} strokeWidth={1.75} aria-hidden="true" />
+                    <span>Choose .md file</span>
+                    <input type="file" accept=".md,.txt,text/markdown,text/plain" className="sr-only" onChange={handleAiFilePick} />
+                  </label>
+                </div>
+                <textarea
+                  className="field mono text-xs min-h-[140px]"
+                  placeholder="Paste your Markdown learning guide or syllabus here..."
+                  value={aiMarkdown}
+                  onChange={(e) => setAiMarkdown(e.target.value)}
+                />
+              </TabsContent>
+            </Tabs>
+
+            {aiError && (
+              <div className="pill-target rounded-lg px-3.5 py-2 text-xs font-medium" role="alert">
+                {aiError}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Button
+                variant="primary"
+                disabled={aiBusy || !aiConfigured || (aiMode === 'goal' ? !aiPrompt.trim() : !aiMarkdown.trim())}
+                onClick={handleGenerateAi}
+              >
+                <Sparkles size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>{aiBusy ? 'Generating preview...' : 'Generate Preview'}</span>
+              </Button>
+              <Button variant="ghost" onClick={() => setShowAi(false)}>
+                Cancel
+              </Button>
+            </div>
+
+            {aiPreview && (
+              <div className="rounded-xl p-4 border flex flex-col gap-3" style={{ background: 'var(--done-bg)', borderColor: 'var(--done-border)' }}>
+                <div>
+                  <h3 className="text-base font-bold" style={{ color: 'var(--ink)' }}>{aiPreview.title}</h3>
+                  <p className="text-xs mt-1" style={{ color: 'var(--ink-soft)' }}>{aiPreview.description}</p>
+                </div>
+                <Accordion type="multiple">
+                  {aiPreview.modules.map((mod) => (
+                    <AccordionItem key={mod.id} value={mod.id}>
+                      <AccordionTrigger>
+                        {mod.title} ({mod.sessions.length} sessions)
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <ul className="list-disc pl-5 space-y-1 text-xs">
+                          {mod.sessions.map((s) => (
+                            <li key={s.id}>
+                              <strong>{s.label}:</strong> {s.title}
+                            </li>
+                          ))}
+                        </ul>
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+                <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                  <Button variant="primary" disabled={busy} onClick={handleSaveAiPreview}>
+                    Save Course
+                  </Button>
+                  <Button variant="secondary" onClick={() => setAiPreview(null)}>
+                    Discard
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {showCreate && (
           <form

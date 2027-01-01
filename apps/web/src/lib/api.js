@@ -86,5 +86,83 @@ export const api = {
   updateJournal: (entryId, payload) =>
     request(`/api/journal/${encodeURIComponent(entryId)}`, { method: 'PUT', body: payload }),
   deleteJournal: (entryId) =>
-    request(`/api/journal/${encodeURIComponent(entryId)}`, { method: 'DELETE' })
+    request(`/api/journal/${encodeURIComponent(entryId)}`, { method: 'DELETE' }),
+
+  runtimeStatus: () => request('/api/runtime/status'),
+  generateCoursePreview: (payload) =>
+    request('/api/courses/generate-preview', { method: 'POST', body: payload }),
+
+  listConversations: (courseId) =>
+    request(`/api/courses/${encodeURIComponent(courseId)}/conversations`),
+  createConversation: (courseId, payload = {}) =>
+    request(`/api/courses/${encodeURIComponent(courseId)}/conversations`, { method: 'POST', body: payload }),
+  getConversationMessages: (conversationId) =>
+    request(`/api/conversations/${encodeURIComponent(conversationId)}/messages`),
+  deleteConversation: (conversationId) =>
+    request(`/api/conversations/${encodeURIComponent(conversationId)}`, { method: 'DELETE' }),
+
+  async streamConversationMessage(conversationId, payload, handlers = {}) {
+    const res = await fetch(`${API_BASE}/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      credentials: 'include'
+    });
+
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok || !contentType.includes('text/event-stream')) {
+      const errData = await res.json().catch(() => ({}));
+      throw new ApiError(res.status, errData.code || 'REQUEST_FAILED', errData.error || 'Request failed.', errData);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const blocks = buffer.split('\n\n');
+      buffer = blocks.pop() || '';
+
+      for (const block of blocks) {
+        const lines = block.trim().split('\n');
+        if (lines.length === 0 || !lines[0]) continue;
+        let event = 'message';
+        let dataStr = '';
+        for (const line of lines) {
+          if (line.startsWith('event:')) event = line.slice(6).trim();
+          if (line.startsWith('data:')) dataStr += line.slice(5).trim();
+        }
+        if (!dataStr) continue;
+        let parsed = dataStr;
+        try {
+          parsed = JSON.parse(dataStr);
+        } catch {
+          // keep raw string
+        }
+        handlers.onEvent?.(event, parsed);
+      }
+    }
+  },
+
+  refreshRecap: (courseId) =>
+    request(`/api/courses/${encodeURIComponent(courseId)}/recap/refresh`, { method: 'POST' }),
+  applyRevision: (courseId, revisionId) =>
+    request(
+      `/api/courses/${encodeURIComponent(courseId)}/revisions/${encodeURIComponent(revisionId)}/apply`,
+      { method: 'POST' }
+    ),
+  rejectRevision: (courseId, revisionId) =>
+    request(
+      `/api/courses/${encodeURIComponent(courseId)}/revisions/${encodeURIComponent(revisionId)}/reject`,
+      { method: 'POST' }
+    ),
+  undoRecapRevision: (courseId, revisionId) =>
+    request(
+      `/api/courses/${encodeURIComponent(courseId)}/revisions/${encodeURIComponent(revisionId)}/undo-recap`,
+      { method: 'POST' }
+    )
 };
