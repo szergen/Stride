@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Moon, Sun, ArrowRight } from 'lucide-react';
 import { api } from '../lib/api.js';
 
-export function AuthGate({ onAuthenticated, theme, onToggleTheme }) {
+export function AuthGate({ onAuthenticated, onOpenCatalog, theme, onToggleTheme }) {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -73,8 +73,17 @@ export function AuthGate({ onAuthenticated, theme, onToggleTheme }) {
           </svg>
         </div>
 
-        <div className="text-xs mono" style={{ color: 'var(--rail-muted)' }}>
-          Invite-only access · Light &amp; dark mode · iPad PWA ready
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs mono" style={{ color: 'var(--rail-muted)' }}>
+          <span>Invite-only access · Light &amp; dark mode · iPad PWA ready</span>
+          {onOpenCatalog && (
+            <button
+              type="button"
+              onClick={onOpenCatalog}
+              className="underline underline-offset-4 hover:text-white transition-colors min-h-[44px] lg:min-h-[32px]"
+            >
+              Browse Widget &amp; UI Catalog
+            </button>
+          )}
         </div>
       </div>
 

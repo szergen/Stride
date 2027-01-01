@@ -6,6 +6,7 @@ import {
   PracticeTimerPropsSchema
 } from '@stride/schema';
 import {
+  buildWidgetDemoConfig,
   createWidgetRegistry,
   registerWidgetsFromModules,
   resolveWidgetConfig
@@ -156,4 +157,37 @@ test('registerWidgetsFromModules registers valid default/named widget exports an
   assert.ok(registry.get('step-sequencer'));
   assert.ok(registry.get('practice-timer'));
   assert.equal(registry.get('ignored'), null);
+});
+
+test('registry preserves optional catalog metadata and buildWidgetDemoConfig produces a renderable config', () => {
+  const registry = createWidgetRegistry();
+  const Dummy = () => null;
+  registry.register({
+    type: 'practice-timer',
+    label: 'Practice Timer',
+    category: 'practice',
+    description: 'Countdown clock for focused drills.',
+    demoTitle: 'Live FX Jam Timer',
+    demoProps: { durationMinutes: 15, label: 'Perform tab jam' },
+    propsSchema: PracticeTimerPropsSchema,
+    Component: Dummy
+  });
+
+  const meta = registry.get('practice-timer');
+  assert.equal(meta.category, 'practice');
+  assert.equal(meta.description, 'Countdown clock for focused drills.');
+  assert.equal(meta.demoTitle, 'Live FX Jam Timer');
+  assert.deepEqual(meta.demoProps, { durationMinutes: 15, label: 'Perform tab jam' });
+
+  const config = buildWidgetDemoConfig(meta);
+  assert.deepEqual(config, {
+    id: 'demo-practice-timer',
+    widgetType: 'practice-timer',
+    title: 'Live FX Jam Timer',
+    props: { durationMinutes: 15, label: 'Perform tab jam' }
+  });
+
+  const resolved = resolveWidgetConfig(config, registry);
+  assert.equal(resolved.mode, 'render');
+  assert.equal(resolved.props.durationMinutes, 15);
 });

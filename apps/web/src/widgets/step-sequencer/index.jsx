@@ -336,6 +336,19 @@ function StepSequencerComponent({ title, props, widgetId }) {
 export default {
   type: 'step-sequencer',
   label: 'Step Sequencer',
+  category: 'music',
+  description:
+    'Interactive 16-step percussion grid with live Web Audio API drum synthesis (kick, snare, hi-hat), editable BPM, pad toggling, and reset.',
+  demoTitle: 'DnB Two-Step (172 BPM)',
+  demoProps: {
+    bpm: 172,
+    presetLabel: 'DnB 172 BPM',
+    tracks: [
+      { name: 'Kick', steps: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0] },
+      { name: 'Snare', steps: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0] },
+      { name: 'Hi-hat', steps: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0] }
+    ]
+  },
   propsSchema: StepSequencerPropsSchema,
   Component: StepSequencerComponent
 };

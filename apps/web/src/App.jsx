@@ -12,6 +12,11 @@ import { SessionMode } from './components/SessionMode.jsx';
 import { ReferencesHistory } from './components/ReferencesHistory.jsx';
 import { JournalProofView } from './components/JournalProofView.jsx';
 import { CoachPreviewDrawer } from './components/CoachPreviewDrawer.jsx';
+import { WidgetCatalog } from './components/WidgetCatalog.jsx';
+
+function isCatalogPath(pathname) {
+  return pathname === '/widgets' || pathname === '/widgets/' || pathname === '/catalog' || pathname === '/catalog/';
+}
 
 const IS_DEV_DEMO =
   import.meta.env.DEV &&
@@ -55,8 +60,14 @@ function triggerDownload(filename, content, mimeType) {
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
+  const [pathname, setPathname] = useState(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+  const onCatalogRoute = isCatalogPath(pathname);
+
   const [user, setUser] = useState(null);
-  const [checking, setChecking] = useState(true);
+  const [checking, setChecking] = useState(() => !onCatalogRoute);
+  const [authChecked, setAuthChecked] = useState(false);
   const [quota, setQuota] = useState(null);
 
   const [courses, setCourses] = useState([]);
@@ -109,7 +120,28 @@ export default function App() {
     setActiveSessionId(activeSess?.session.id || null);
   }, []);
 
+  const navigatePath = useCallback((nextPath) => {
+    if (typeof window !== 'undefined' && window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    setPathname(nextPath);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (onCatalogRoute) return;
+    if (authChecked) {
+      setChecking(false);
+      return;
+    }
+
+    setChecking(true);
     if (import.meta.env.DEV && IS_DEV_DEMO) {
       import('../../../packages/schema/fixtures/koala-sampler-course.json').then((mod) => {
         const fixture = JSON.parse(JSON.stringify(mod.default || mod));
@@ -123,6 +155,7 @@ export default function App() {
         const requestedView = new URLSearchParams(window.location.search).get('view');
         const allowedViews = ['plan', 'session', 'references', 'journal', 'courses'];
         setActiveView(allowedViews.includes(requestedView) ? requestedView : 'plan');
+        setAuthChecked(true);
         setChecking(false);
       });
       return;
@@ -134,8 +167,11 @@ export default function App() {
         await loadWorkspace();
       })
       .catch(() => setUser(null))
-      .finally(() => setChecking(false));
-  }, [loadWorkspace]);
+      .finally(() => {
+        setAuthChecked(true);
+        setChecking(false);
+      });
+  }, [onCatalogRoute, authChecked, loadWorkspace]);
 
   const handleAuthenticated = async (authedUser) => {
     setUser(authedUser);
@@ -553,6 +589,16 @@ export default function App() {
     }
   };
 
+  if (onCatalogRoute) {
+    return (
+      <WidgetCatalog
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onOpenApp={() => navigatePath('/')}
+      />
+    );
+  }
+
   if (checking) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)', color: 'var(--ink-muted)' }}>
@@ -562,7 +608,14 @@ export default function App() {
   }
 
   if (!user) {
-    return <AuthGate onAuthenticated={handleAuthenticated} theme={theme} onToggleTheme={toggleTheme} />;
+    return (
+      <AuthGate
+        onAuthenticated={handleAuthenticated}
+        onOpenCatalog={() => navigatePath('/widgets')}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
   }
 
   return (
@@ -576,6 +629,7 @@ export default function App() {
         setActiveView(view);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }}
+      onOpenCatalog={() => navigatePath('/widgets')}
       onOpenCoach={() => setCoachOpen(true)}
       onLogout={handleLogout}
       theme={theme}

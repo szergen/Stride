@@ -7,6 +7,7 @@ import {
   MessageSquare,
   Moon,
   Play,
+  Puzzle,
   Route,
   Sun
 } from 'lucide-react';
@@ -19,6 +20,7 @@ export function AppShell({
   journalCount,
   activeView,
   onNavigate,
+  onOpenCatalog,
   onOpenCoach,
   onLogout,
   theme,
@@ -153,6 +155,20 @@ export function AppShell({
             </span>
           </button>
 
+          {onOpenCatalog && (
+            <button
+              type="button"
+              onClick={onOpenCatalog}
+              className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-left mb-0.5 min-h-[40px] transition-colors"
+              style={{ color: 'var(--rail-ink)' }}
+            >
+              <span className="flex items-center gap-2.5">
+                <Puzzle size={17} strokeWidth={1.75} aria-hidden="true" />
+                <span>Widget Catalog</span>
+              </span>
+            </button>
+          )}
+
           {isOwner && !demoMode && (
             <button
               type="button"
@@ -234,7 +250,21 @@ export function AppShell({
               </span>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
-              {isOwner && !demoMode && (
+              {onOpenCatalog && (
+            <button
+              type="button"
+              onClick={onOpenCatalog}
+              className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-left mb-0.5 min-h-[40px] transition-colors"
+              style={{ color: 'var(--rail-ink)' }}
+            >
+              <span className="flex items-center gap-2.5">
+                <Puzzle size={17} strokeWidth={1.75} aria-hidden="true" />
+                <span>Widget Catalog</span>
+              </span>
+            </button>
+          )}
+
+          {isOwner && !demoMode && (
                 <button
                   type="button"
                   onClick={() => onNavigate('invites')}
@@ -356,6 +386,20 @@ export function AppShell({
           >
             Courses
           </button>
+          {onOpenCatalog && (
+            <button
+              type="button"
+              onClick={onOpenCatalog}
+              className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-left mb-0.5 min-h-[40px] transition-colors"
+              style={{ color: 'var(--rail-ink)' }}
+            >
+              <span className="flex items-center gap-2.5">
+                <Puzzle size={17} strokeWidth={1.75} aria-hidden="true" />
+                <span>Widget Catalog</span>
+              </span>
+            </button>
+          )}
+
           {isOwner && !demoMode && (
             <button
               type="button"

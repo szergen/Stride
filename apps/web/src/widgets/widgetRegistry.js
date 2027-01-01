@@ -10,6 +10,10 @@ export function createWidgetRegistry() {
       map.set(key, {
         type: key,
         label: def.label || key,
+        category: def.category || 'general',
+        description: def.description || '',
+        demoTitle: def.demoTitle || def.label || key,
+        demoProps: def.demoProps || null,
         propsSchema: def.propsSchema || null,
         Component: def.Component
       });
@@ -85,6 +89,16 @@ export function resolveWidgetConfig(config, registry = defaultWidgetRegistry) {
     widgetType,
     widget,
     props: config.props ?? {}
+  };
+}
+
+export function buildWidgetDemoConfig(widget) {
+  if (!widget || typeof widget.type !== 'string') return null;
+  return {
+    id: `demo-${widget.type}`,
+    widgetType: widget.type,
+    title: widget.demoTitle || widget.label || widget.type,
+    props: widget.demoProps || {}
   };
 }
 
