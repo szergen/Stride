@@ -9,6 +9,9 @@ import { AppShell } from './components/AppShell.jsx';
 import { CourseLibrary } from './components/CourseLibrary.jsx';
 import { CourseHome } from './components/CourseHome.jsx';
 import { SessionMode } from './components/SessionMode.jsx';
+import { ReferencesHistory } from './components/ReferencesHistory.jsx';
+import { JournalProofView } from './components/JournalProofView.jsx';
+import { CoachPreviewDrawer } from './components/CoachPreviewDrawer.jsx';
 
 const IS_DEV_DEMO =
   import.meta.env.DEV &&
@@ -392,6 +395,150 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleCreateJournal = async (payload) => {
+    if (!activeCourse) return;
+    if (IS_DEV_DEMO) {
+      const now = new Date().toISOString();
+      setJournalEntries((prev) => [
+        {
+          id: `demo-j-${Date.now()}`,
+          courseId: activeCourse.id,
+          title: payload.title,
+          body: payload.body,
+          tags: payload.tags || [],
+          createdAt: now,
+          updatedAt: now
+        },
+        ...prev
+      ]);
+      notify('Journal note saved.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await api.createJournal(activeCourse.id, payload);
+      setJournalEntries((prev) => [res.entry, ...prev]);
+      notify('Journal note saved.');
+    } catch (err) {
+      notify(err.message || 'Could not save journal note.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleUpdateJournal = async (entryId, payload) => {
+    if (IS_DEV_DEMO) {
+      setJournalEntries((prev) =>
+        prev.map((e) => (e.id === entryId ? { ...e, ...payload, updatedAt: new Date().toISOString() } : e))
+      );
+      notify('Journal note updated.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await api.updateJournal(entryId, payload);
+      setJournalEntries((prev) => prev.map((e) => (e.id === entryId ? res.entry : e)));
+      notify('Journal note updated.');
+    } catch (err) {
+      notify(err.message || 'Could not update journal note.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteJournal = async (entryId) => {
+    if (IS_DEV_DEMO) {
+      setJournalEntries((prev) => prev.filter((e) => e.id !== entryId));
+      notify('Journal note deleted.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await api.deleteJournal(entryId);
+      setJournalEntries((prev) => prev.filter((e) => e.id !== entryId));
+      notify('Journal note deleted.');
+    } catch (err) {
+      notify(err.message || 'Could not delete journal note.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddArtifact = async (targetId, payload) => {
+    if (!activeCourse) return;
+    if (IS_DEV_DEMO) {
+      const now = new Date().toISOString();
+      const next = JSON.parse(JSON.stringify(activeCourse));
+      const allTargets = [
+        ...next.overarchingTargets,
+        ...next.modules.flatMap((m) => m.practiceTargets)
+      ];
+      const target = allTargets.find((t) => t.id === targetId);
+      if (target) {
+        target.artifacts.push({
+          id: `demo-art-${Date.now()}`,
+          practiceTargetId: targetId,
+          title: payload.title,
+          ...(payload.url ? { url: payload.url } : {}),
+          ...(payload.note ? { note: payload.note } : {}),
+          createdAt: now
+        });
+        target.completed = true;
+        target.completedAt = now;
+      }
+      setActiveCourse(next);
+      setCourses([next]);
+      notify('Proof attached.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await api.addArtifact(activeCourse.id, targetId, payload);
+      setActiveCourse(res.course);
+      setCourses((prev) => prev.map((c) => (c.id === res.course.id ? res.course : c)));
+      notify('Proof attached.');
+    } catch (err) {
+      notify(err.message || 'Could not attach proof.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleRemoveArtifact = async (targetId, artifactId) => {
+    if (!activeCourse) return;
+    if (IS_DEV_DEMO) {
+      const next = JSON.parse(JSON.stringify(activeCourse));
+      const allTargets = [
+        ...next.overarchingTargets,
+        ...next.modules.flatMap((m) => m.practiceTargets)
+      ];
+      const target = allTargets.find((t) => t.id === targetId);
+      if (target) {
+        target.artifacts = target.artifacts.filter((a) => a.id !== artifactId);
+      }
+      setActiveCourse(next);
+      setCourses([next]);
+      notify('Artifact removed.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await api.removeArtifact(activeCourse.id, targetId, artifactId);
+      setActiveCourse(res.course);
+      setCourses((prev) => prev.map((c) => (c.id === res.course.id ? res.course : c)));
+      notify('Artifact removed.');
+    } catch (err) {
+      notify(err.message || 'Could not remove artifact.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (checking) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--bg)', color: 'var(--ink-muted)' }}>
@@ -482,36 +629,23 @@ export default function App() {
       )}
 
       {activeView === 'references' && activeCourse && (
-        <div className="panel p-6 text-sm" style={{ color: 'var(--ink-muted)' }}>
-          References &amp; Completed History view loading in Task 7.
-        </div>
+        <ReferencesHistory course={activeCourse} onOpenSession={handleOpenSession} />
       )}
 
       {activeView === 'journal' && activeCourse && (
-        <div className="panel p-6 text-sm" style={{ color: 'var(--ink-muted)' }}>
-          Learning Journal &amp; Proof Shelf view loading in Task 7.
-        </div>
+        <JournalProofView
+          course={activeCourse}
+          journalEntries={journalEntries}
+          busy={saving}
+          onCreateJournal={handleCreateJournal}
+          onUpdateJournal={handleUpdateJournal}
+          onDeleteJournal={handleDeleteJournal}
+          onAddArtifact={handleAddArtifact}
+          onRemoveArtifact={handleRemoveArtifact}
+        />
       )}
 
-      {coachOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-label="Study Coach">
-          <div className="absolute inset-0 bg-slate-950/45" onClick={() => setCoachOpen(false)} />
-          <div
-            className="relative w-full max-w-md h-full p-6 flex flex-col justify-between"
-            style={{ background: 'var(--surface)', borderLeft: '1px solid var(--border-strong)' }}
-          >
-            <div>
-              <h2 className="text-lg font-bold">Study Coach · Gemini</h2>
-              <p className="text-sm mt-2" style={{ color: 'var(--ink-muted)' }}>
-                The interactive Study Coach drawer connects in Task 7 and Milestone 3.
-              </p>
-            </div>
-            <button type="button" onClick={() => setCoachOpen(false)} className="btn-secondary min-h-[44px] w-full">
-              Close
-            </button>
-          </div>
-        </div>
-      )}
+      <CoachPreviewDrawer open={coachOpen} course={activeCourse} onClose={() => setCoachOpen(false)} />
 
       {toast && (
         <div
