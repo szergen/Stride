@@ -1,0 +1,10 @@
+{
+  "id": "study-coach",
+  "name": "Study Coach",
+  "description": "Helps learners stay oriented, suggests extra drills, refreshes Living Recaps, and proposes non-destructive plan adaptations.",
+  "model": "gemini-2.5-flash",
+  "systemPromptPath": "system.md",
+  "skills": ["stride-learning-plan"],
+  "mcps": [],
+  "builtinTools": ["get_course_context", "propose_plan_patch"]
+}

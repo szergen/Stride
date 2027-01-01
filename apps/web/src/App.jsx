@@ -11,7 +11,8 @@ import { CourseHome } from './components/CourseHome.jsx';
 import { SessionMode } from './components/SessionMode.jsx';
 import { ReferencesHistory } from './components/ReferencesHistory.jsx';
 import { JournalProofView } from './components/JournalProofView.jsx';
-import { CoachPreviewDrawer } from './components/CoachPreviewDrawer.jsx';
+import { StudyCoachDrawer } from './components/StudyCoachDrawer.jsx';
+import { PluginsPanel } from './components/PluginsPanel.jsx';
 import { WidgetCatalog } from './components/WidgetCatalog.jsx';
 
 function isCatalogPath(pathname) {
@@ -69,11 +70,20 @@ export default function App() {
   const [checking, setChecking] = useState(() => !onCatalogRoute);
   const [authChecked, setAuthChecked] = useState(false);
   const [quota, setQuota] = useState(null);
+  const [runtimeStatus, setRuntimeStatus] = useState(null);
 
   const [courses, setCourses] = useState([]);
   const [activeCourseId, setActiveCourseId] = useState(null);
   const [activeCourse, setActiveCourse] = useState(null);
   const [journalEntries, setJournalEntries] = useState([]);
+  const [revisions, setRevisions] = useState([]);
+
+  const [conversations, setConversations] = useState([]);
+  const [activeConversationId, setActiveConversationId] = useState(null);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [streaming, setStreaming] = useState(false);
+  const [streamingText, setStreamingText] = useState('');
+  const [streamingTools, setStreamingTools] = useState([]);
 
   const [activeView, setActiveView] = useState('plan');
   const [activeSessionId, setActiveSessionId] = useState(null);
@@ -91,10 +101,15 @@ export default function App() {
   }, []);
 
   const loadWorkspace = useCallback(async (preferredCourseId = null) => {
-    const [coursesRes, quotaRes] = await Promise.all([api.listCourses(), api.quota().catch(() => null)]);
+    const [coursesRes, quotaRes, runtimeRes] = await Promise.all([
+      api.listCourses(),
+      api.quota().catch(() => null),
+      api.runtimeStatus().catch(() => null)
+    ]);
     const list = coursesRes.courses || [];
     setCourses(list);
     if (quotaRes) setQuota(quotaRes.quota || quotaRes);
+    if (runtimeRes) setRuntimeStatus(runtimeRes);
 
     const targetId =
       preferredCourseId && list.some((c) => c.id === preferredCourseId)
@@ -105,19 +120,37 @@ export default function App() {
       setActiveCourseId(null);
       setActiveCourse(null);
       setJournalEntries([]);
+      setRevisions([]);
+      setConversations([]);
+      setActiveConversationId(null);
+      setChatMessages([]);
       setActiveView('courses');
       return;
     }
 
-    const [detailRes, journalRes] = await Promise.all([
+    const [detailRes, journalRes, convRes] = await Promise.all([
       api.getCourse(targetId),
-      api.listJournal(targetId).catch(() => ({ entries: [] }))
+      api.listJournal(targetId).catch(() => ({ entries: [] })),
+      api.listConversations(targetId).catch(() => ({ conversations: [] }))
     ]);
     setActiveCourseId(targetId);
     setActiveCourse(detailRes.course);
+    setRevisions(detailRes.revisions || []);
     setJournalEntries(journalRes.entries || []);
     const activeSess = findActiveSessionEntry(detailRes.course);
     setActiveSessionId(activeSess?.session.id || null);
+
+    const convList = convRes.conversations || [];
+    setConversations(convList);
+    if (convList.length > 0) {
+      const firstId = convList[0].id;
+      setActiveConversationId(firstId);
+      const msgRes = await api.getConversationMessages(firstId).catch(() => ({ messages: [] }));
+      setChatMessages(msgRes.messages || []);
+    } else {
+      setActiveConversationId(null);
+      setChatMessages([]);
+    }
   }, []);
 
   const navigatePath = useCallback((nextPath) => {
@@ -189,10 +222,17 @@ export default function App() {
       // ignore logout transport error
     }
     setUser(null);
+    setQuota(null);
+    setRuntimeStatus(null);
     setCourses([]);
     setActiveCourse(null);
     setActiveCourseId(null);
     setJournalEntries([]);
+    setRevisions([]);
+    setConversations([]);
+    setActiveConversationId(null);
+    setChatMessages([]);
+    setCoachOpen(false);
     setActiveView('plan');
   };
 
@@ -439,6 +479,204 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleGeneratePreview = async (payload) => {
+    if (IS_DEV_DEMO) {
+      return { ok: false, error: 'Sign in with a real account and GEMINI_API_KEY to generate courses.' };
+    }
+    try {
+      const res = await api.generateCoursePreview(payload);
+      api.quota().then((q) => setQuota(q.quota || q)).catch(() => {});
+      return { ok: true, previewCourse: res.previewCourse, usage: res.usage };
+    } catch (err) {
+      return { ok: false, error: err.message || 'Generation failed.' };
+    }
+  };
+
+  const handleSelectConversation = async (conversationId) => {
+    setActiveConversationId(conversationId);
+    try {
+      const res = await api.getConversationMessages(conversationId);
+      setChatMessages(res.messages || []);
+      if (res.revisions) setRevisions(res.revisions);
+    } catch (err) {
+      notify(err.message || 'Could not load conversation.');
+    }
+  };
+
+  const handleCreateConversation = async () => {
+    if (!activeCourse || IS_DEV_DEMO) return null;
+    try {
+      const res = await api.createConversation(activeCourse.id, {
+        title: `Thread ${conversations.length + 1}`,
+        sessionId: activeSessionId || undefined
+      });
+      setConversations((prev) => [res.conversation, ...prev]);
+      setActiveConversationId(res.conversation.id);
+      setChatMessages([]);
+      return res.conversation;
+    } catch (err) {
+      notify(err.message || 'Could not create conversation.');
+      return null;
+    }
+  };
+
+  const handleDeleteConversation = async (conversationId) => {
+    try {
+      await api.deleteConversation(conversationId);
+      const remaining = conversations.filter((c) => c.id !== conversationId);
+      setConversations(remaining);
+      if (remaining.length > 0) {
+        await handleSelectConversation(remaining[0].id);
+      } else {
+        setActiveConversationId(null);
+        setChatMessages([]);
+      }
+      notify('Conversation deleted.');
+    } catch (err) {
+      notify(err.message || 'Could not delete conversation.');
+    }
+  };
+
+  const handleSendMessage = async (text) => {
+    if (!activeCourse || IS_DEV_DEMO) return;
+    let convId = activeConversationId;
+    if (!convId) {
+      const created = await handleCreateConversation();
+      if (!created) return;
+      convId = created.id;
+    }
+
+    const tempId = `tmp-${Date.now()}`;
+    const tempUserMsg = {
+      id: tempId,
+      conversationId: convId,
+      role: 'user',
+      content: text,
+      createdAt: new Date().toISOString()
+    };
+    setChatMessages((prev) => [...prev, tempUserMsg]);
+    setStreaming(true);
+    setStreamingText('');
+    setStreamingTools([]);
+
+    let accText = '';
+    let streamStarted = false;
+    try {
+      await api.streamConversationMessage(
+        convId,
+        { content: text, sessionId: activeSessionId || undefined },
+        {
+          onEvent: (event, data) => {
+            if (event === 'start' && data?.userMessageId) {
+              streamStarted = true;
+              setChatMessages((prev) =>
+                prev.map((m) => (m.id === tempId ? { ...m, id: data.userMessageId } : m))
+              );
+            } else if (event === 'delta' && data?.text) {
+              streamStarted = true;
+              accText += data.text;
+              setStreamingText(accText);
+            } else if (event === 'tool') {
+              streamStarted = true;
+              setStreamingTools((prev) => [...prev, data]);
+            } else if (event === 'revision' && data) {
+              setRevisions((prev) => [data, ...prev.filter((r) => r.id !== data.id)]);
+              if (data.status === 'applied') {
+                api.getCourse(activeCourse.id).then((d) => {
+                  setActiveCourse(d.course);
+                  setRevisions(d.revisions || []);
+                  setCourses((prev) =>
+                    prev.map((c) => (c.id === d.course.id ? summarizeCourseClient(d.course) : c))
+                  );
+                }).catch(() => {});
+              }
+            } else if (event === 'done' && data?.message) {
+              setChatMessages((prev) => [...prev, data.message]);
+              api.quota().then((q) => setQuota(q.quota || q)).catch(() => {});
+            } else if (event === 'error') {
+              notify(data?.error || 'Study Coach encountered an error.');
+            }
+          }
+        }
+      );
+    } catch (err) {
+      if (!streamStarted) {
+        setChatMessages((prev) => prev.filter((m) => m.id !== tempId));
+      }
+      notify(err.message || 'Could not send message.');
+    } finally {
+      setStreaming(false);
+      setStreamingText('');
+      setStreamingTools([]);
+    }
+  };
+
+  const handleRefreshRecap = async () => {
+    if (!activeCourse) return;
+    if (IS_DEV_DEMO) {
+      notify('Connect GEMINI_API_KEY in a signed-in workspace to refresh recaps.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await api.refreshRecap(activeCourse.id);
+      setActiveCourse(res.course);
+      setCourses((prev) =>
+        prev.map((c) => (c.id === res.course.id ? summarizeCourseClient(res.course) : c))
+      );
+      setRevisions((prev) => [res.revision, ...prev]);
+      api.quota().then((q) => setQuota(q.quota || q)).catch(() => {});
+      notify('Living Recap refreshed.');
+    } catch (err) {
+      notify(err.message || 'Could not refresh Living Recap.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleApplyRevision = async (revisionId) => {
+    if (!activeCourse) return { ok: false };
+    try {
+      const res = await api.applyRevision(activeCourse.id, revisionId);
+      setActiveCourse(res.course);
+      setCourses((prev) =>
+        prev.map((c) => (c.id === res.course.id ? summarizeCourseClient(res.course) : c))
+      );
+      setRevisions((prev) => prev.map((r) => (r.id === revisionId ? res.revision : r)));
+      notify('Plan patch applied.');
+      return { ok: true };
+    } catch (err) {
+      notify(err.message || 'Could not apply patch.');
+      return { ok: false, status: err.status, error: err.message };
+    }
+  };
+
+  const handleRejectRevision = async (revisionId) => {
+    if (!activeCourse) return;
+    try {
+      const res = await api.rejectRevision(activeCourse.id, revisionId);
+      setRevisions((prev) => prev.map((r) => (r.id === revisionId ? res.revision : r)));
+      notify('Plan patch dismissed.');
+    } catch (err) {
+      notify(err.message || 'Could not reject patch.');
+    }
+  };
+
+  const handleUndoRecap = async (revisionId) => {
+    if (!activeCourse) return;
+    try {
+      const res = await api.undoRecapRevision(activeCourse.id, revisionId);
+      setActiveCourse(res.course);
+      setCourses((prev) =>
+        prev.map((c) => (c.id === res.course.id ? summarizeCourseClient(res.course) : c))
+      );
+      setRevisions((prev) => [res.revision, ...prev]);
+      notify('Previous recap restored.');
+    } catch (err) {
+      notify(err.message || 'Could not undo recap.');
+    }
+  };
+
   const handleCreateJournal = async (payload) => {
     if (!activeCourse) return;
     if (IS_DEV_DEMO) {
@@ -618,6 +856,10 @@ export default function App() {
     );
   }
 
+  const pendingRevisionsCount = revisions.filter((r) => r.status === 'pending_approval').length;
+  const latestRecapRevision = revisions.find((r) => r.status === 'applied' && r.previousRecap) || null;
+  const activeSessionEntry = activeCourse ? findActiveSessionEntry(activeCourse) : null;
+
   return (
     <AppShell
       user={user}
@@ -625,6 +867,7 @@ export default function App() {
       coursesCount={courses.length}
       journalCount={journalEntries.length}
       activeView={activeView}
+      pendingRevisionsCount={pendingRevisionsCount}
       onNavigate={(view) => {
         setActiveView(view);
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -658,15 +901,21 @@ export default function App() {
           courses={courses}
           activeCourseId={activeCourseId}
           quota={quota}
+          aiConfigured={Boolean(runtimeStatus?.configured) && !IS_DEV_DEMO}
           errorMessage={libraryError}
           busy={saving}
           onSelectCourse={handleSelectCourse}
           onSeedKoala={handleSeedKoala}
           onCreateCourse={handleCreateCourse}
           onImportJson={handleImportJson}
+          onGeneratePreview={handleGeneratePreview}
           onExportCourse={handleExportCourse}
           onDeleteCourse={handleDeleteCourse}
         />
+      )}
+
+      {activeView === 'plugins' && (
+        <PluginsPanel runtimeStatus={runtimeStatus} quota={quota} />
       )}
 
       {activeView === 'invites' && user.tier === 'owner' && <InvitePanel onNotify={notify} />}
@@ -675,9 +924,12 @@ export default function App() {
         <CourseHome
           course={activeCourse}
           journalEntries={journalEntries}
+          latestRecapRevision={latestRecapRevision}
           onOpenSession={handleOpenSession}
           onOpenView={setActiveView}
           onOpenCoach={() => setCoachOpen(true)}
+          onRefreshRecap={handleRefreshRecap}
+          onUndoRecap={handleUndoRecap}
           onSavePlan={handleSavePlan}
           saving={saving}
         />
@@ -713,7 +965,30 @@ export default function App() {
         />
       )}
 
-      <CoachPreviewDrawer open={coachOpen} course={activeCourse} onClose={() => setCoachOpen(false)} />
+      <StudyCoachDrawer
+        open={coachOpen}
+        course={activeCourse}
+        runtimeStatus={runtimeStatus}
+        quota={quota}
+        conversations={conversations}
+        activeConversationId={activeConversationId}
+        messages={chatMessages}
+        revisions={revisions}
+        streaming={streaming}
+        streamingText={streamingText}
+        streamingTools={streamingTools}
+        activeSessionLabel={activeSessionEntry?.shortLabel || ''}
+        demoMode={IS_DEV_DEMO}
+        onClose={() => setCoachOpen(false)}
+        onSelectConversation={handleSelectConversation}
+        onCreateConversation={handleCreateConversation}
+        onDeleteConversation={handleDeleteConversation}
+        onSendMessage={handleSendMessage}
+        onRefreshRecap={handleRefreshRecap}
+        onApplyRevision={handleApplyRevision}
+        onRejectRevision={handleRejectRevision}
+        onUndoRecap={handleUndoRecap}
+      />
 
       {toast && (
         <div

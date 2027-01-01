@@ -19,9 +19,12 @@ function uid(prefix) {
 export function CourseHome({
   course,
   journalEntries = [],
+  latestRecapRevision = null,
   onOpenSession,
   onOpenView,
   onOpenCoach,
+  onRefreshRecap,
+  onUndoRecap,
   onSavePlan,
   saving
 }) {
@@ -265,9 +268,33 @@ export function CourseHome({
 
         <div className="panel p-5 flex flex-col justify-between gap-3">
           <div>
-            <h2 className="text-[15.5px] font-bold mb-2.5" style={{ color: 'var(--ink)' }}>
-              Up next
-            </h2>
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <h2 className="text-[15.5px] font-bold" style={{ color: 'var(--ink)' }}>
+                Up next
+              </h2>
+              <div className="flex items-center gap-1">
+                {latestRecapRevision?.previousRecap && onUndoRecap && (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => onUndoRecap(latestRecapRevision.id)}
+                    className="btn-ghost mono text-xs px-2 py-1"
+                  >
+                    Undo
+                  </button>
+                )}
+                {onRefreshRecap && (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={onRefreshRecap}
+                    className="btn-ghost mono text-xs px-2 py-1"
+                  >
+                    Refresh
+                  </button>
+                )}
+              </div>
+            </div>
             <p className="text-[13.5px] leading-relaxed" style={{ color: 'var(--ink-soft)' }}>
               {course.recapNext || 'Choose your next session below to keep moving forward.'}
             </p>

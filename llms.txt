@@ -8,9 +8,11 @@
 - [Design System](DESIGN.md): Shipped *Enamel Route Map* tokens, typography, signal inks, layout rules, and component patterns.
 - [Schema & Patch Contract](docs/architecture/schema-and-patch-contract.md): Canonical `@stride/schema` Zod entities, widget validation, the 10 non-destructive patch operations, immutability invariants, and *Koala Sampler* mapping.
 - [API & Domain Widget Architecture](docs/architecture/api-and-widgets.md): `@stride/api` Drizzle libSQL schema, auth/invite/quota rules, REST contract, and `@stride/web` pluggable widget registry.
+- [Agent & Modular Plugin Runtime](docs/architecture/agent-plugin-runtime.md): `@stride/runtime` agent/skill/MCP registries, Gemini tool loop, SSE streaming events, live token quotas, and patch approval policy.
 - [Milestone 1 Manual Test Plan](docs/testing/milestone-1-manual-test.md): Verification checklist for Milestone 1 foundation deliverables.
 - [Milestone 2 Manual Test Plan](docs/testing/milestone-2-manual-test.md): End-to-end manual checklist across desktop, iPad PWA, and mobile in light and dark modes.
 - [Milestone 2.1 UI & Widget Catalog Manual Test Plan](docs/testing/milestone-2.1-ui-catalog-manual-test.md): Manual verification for the public `/widgets` catalog route and selective `shadcn/ui` primitives.
+- [Milestone 3 Manual Test Plan](docs/testing/milestone-3-manual-test.md): Verification checklist for Gemini runtime, Study Coach SSE drawer, patch review dialog, Plan Architect generator, and token quotas.
 - [Product Truth](PRODUCT.md): Users, operating context, capabilities, anti-goals, and principles.
 - [Agent Guide](AGENTS.md): Monorepo layout, commands, plugin rules, and per-feature Definition of Done.
 
@@ -19,7 +21,7 @@
 - [`apps/api`](apps/api/src/app.js) (`@stride/api`): Fastify 4 + Drizzle ORM (`libsql`) API with invite-only signup, `scrypt` + SHA-256 session cookies, tenant isolation, free-tier course cap (`402`), optimistic-locked `PUT /api/courses/:id/plan` (`409`), session wrap-up, proof artifacts, Markdown/JSON export, and Journal CRUD.
 - [`apps/web`](apps/web/src/App.jsx) (`@stride/web`): React 18 + Vite 5 + Tailwind 3 PWA implementing *Enamel Route Map* across desktop, tablet, and mobile with Course Library, Route Map, Instant Resume, Living Recaps, Manual Edit Mode, Session Mode (Session Switcher + Jump to current + inline Wrap-Up), References & Completed History, Learning Journal & Proof Shelf, Coach Preview Drawer, and drop-in Domain Widget Registry (`step-sequencer`, `reference-card`, `practice-timer`).
 - [`packages/schema`](packages/schema/src/index.js) (`@stride/schema`): Zod schemas, `validateCourse()`, `classifyPatchConfirmation()`, `applyPlanPatch()`, and `loadKoalaSamplerFixture()`.
-- [`packages/runtime`](packages/runtime/src/index.js) (`@stride/runtime`): Modular plugin runtime with `parseSkillMarkdown()`, `discoverSkills()`, and the [`stride-learning-plan`](packages/runtime/skills/stride-learning-plan/SKILL.md) skill.
+- [`packages/runtime`](packages/runtime/src/index.js) (`@stride/runtime`): Modular Gemini + Skills + MCP runtime (`discoverAgents`, `discoverSkills`, `createMcpBridge`, `createRuntime`, `runAgentTurn`), built-in `plan-architect` and `study-coach` agents, `mcps.config.json`, and the [`stride-learning-plan`](packages/runtime/skills/stride-learning-plan/SKILL.md) skill.
 
 ## Case Study Fixture
 
@@ -32,5 +34,5 @@
 - **Milestone 1 (Complete):** Repo foundation, `@stride/schema`, non-destructive patch engine, *Koala Sampler* fixture, `stride-learning-plan` skill, `AGENTS.md`, `llms.txt`, and docs.
 - **Milestone 2 (Complete):** `apps/api` and `apps/web` Core App MVP, invite-only auth, manual CRUD, References & Completed History, Journal & Proof Shelf, Widget Registry, and `DESIGN.md`.
 - **Milestone 2.1 (Complete):** Public zero-auth `/widgets` & `/catalog` showcase with self-documenting widget metadata (`demoProps`, `description`, `category`) and selective *Enamel Route Map*-themed `shadcn/ui` / Radix primitives in `apps/web/src/components/ui/`.
-- **Milestone 3 (Planned):** Gemini plugin runtime (`plan-architect`, `study-coach`, MCP bridge, persistent multi-thread chat, live quota enforcement).
+- **Milestone 3 (Complete):** Gemini plugin runtime (`plan-architect`, `study-coach`, MCP bridge, persistent multi-thread SSE chat, patch approval dialog, Living Recap refresh/undo, live token quotas, Plugins & AI panel).
 - **Milestone 4 (Planned):** Hosted Turso/libSQL deployment, `/llms.txt` route, outbound Stride MCP server (`packages/mcp-server`), and WebMCP (`navigator.modelContext`).

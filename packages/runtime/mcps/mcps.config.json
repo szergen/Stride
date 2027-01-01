@@ -1,0 +1,14 @@
+{
+  "servers": [
+    {
+      "id": "gdrive",
+      "description": "Optional Google Drive / Docs MCP server (owner-only when shared server .env credentials are configured).",
+      "enabled": false,
+      "ownerOnly": true,
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-gdrive"],
+      "requiredEnv": ["GOOGLE_DRIVE_OAUTH_CREDENTIALS"]
+    }
+  ]
+}
